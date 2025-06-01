@@ -3,6 +3,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import classification_report
+import matplotlib.pyplot as plt
 
 #insert data from cancer data set
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
@@ -50,3 +51,15 @@ for activation in activations:
 bankrupt_results_df = pd.DataFrame(bankrupt_results)
 
 print(bankrupt_results_df)
+
+#create visualizations to see progress in accuracy
+for activation in activations:
+    subset = bankrupt_results_df[bankrupt_results_df['activation'] == activation]
+    plt.plot([h[0] for h in subset['hiddenLayer']], subset['accuracy'], label=f'{activation} activation')
+
+plt.title("NN Accuracy by Hidden Layer Size (Cancer Type)")
+plt.xlabel("Hidden Layer Size")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid(True)
+plt.show()
