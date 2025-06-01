@@ -1,0 +1,52 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report
+
+#insert data from cancer data set
+bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
+
+#extracting features from data
+X = bankruptcyData.drop(columns = ['Bankrupt?'])
+print(X.head())
+
+#extracting Targets from data
+Y_bankrupt = bankruptcyData['Bankrupt?']
+
+#Split data
+X_train, X_Test, y_bankrupt_train, y_bankrupt_test = train_test_split(X,Y_bankrupt,test_size=0.3,random_state=38)
+#_, _, y_stage_train, y_stage_test = train_test_split(X,Y_CancerStage,test_size=0.2,random_state=38)
+
+#test with multiple neighbors
+#scale features
+scale = StandardScaler()
+X_train_scaled = scale.fit_transform(X_train)
+X_Test_scaled = scale.fit_transform(X_Test)
+
+bankrupt_results = []
+
+#loop through SVM parameters
+kernels = ['linear','poly','rbf']
+cVals = [0.1,1,10]
+for kernel in kernels:
+    for C in cVals:
+        svm = SVC(kernel=kernel,C=C,gamma = 'scale')
+        svm.fit(X_train_scaled,y_bankrupt_train)
+        y_bankrupt_pred = svm.predict(X_Test_scaled)
+        bankrupt_report = classification_report(y_bankrupt_test, y_bankrupt_pred,output_dict=True)
+
+        bankrupt_results.append({'Kernel':kernel,
+                            'C':C,
+                            'precision':bankrupt_report['macro avg']['precision'],
+                            'recall':bankrupt_report['macro avg']['recall'],
+                            'f1':bankrupt_report['macro avg']['f1-score'],
+                            'precision_weighted':bankrupt_report['weighted avg']['precision'],
+                            'recall_weighted':bankrupt_report['weighted avg']['recall'],
+                            'f1_weighted':bankrupt_report['weighted avg']['f1-score'],
+                            'accuracy':bankrupt_report['accuracy']})
+    
+bankrupt_results_df = pd.DataFrame(bankrupt_results)
+#stage_results_df = pd.DataFrame(stage_results)
+print(bankrupt_results_df)
+#print(stage_results_df)
