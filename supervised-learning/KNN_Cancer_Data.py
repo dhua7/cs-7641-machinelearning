@@ -3,6 +3,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import classification_report
+import matplotlib.pyplot as plt
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -20,7 +21,7 @@ for col in ['Gender','Country_Region','Cancer_Type','Cancer_Stage']:
 
 #extracting features from data
 #and dropping patient id as that will not help in predicting
-X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score'])
+X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
 print(X.head())
 
@@ -41,7 +42,7 @@ X_Test_scaled = scale.fit_transform(X_Test)
 
 risk_results = []
 #stage_results = []
-klist = [1,2,5,10,20,50,100]
+klist = [1,2,5,10,20,50,100,150,200]
 
 for k in klist:
     knn_risk = KNeighborsClassifier(n_neighbors=k)
@@ -97,3 +98,12 @@ print(classification_report(y_type_test, y_type_pred))
 print("Cancer Stage Prediction Report:")
 print(classification_report(y_stage_test, y_stage_pred))
 '''
+
+plt.figure(figsize=(10, 6))
+plt.plot(risk_results_df["k"], risk_results_df["accuracy"], label="Accuracy", marker='o')
+plt.xlabel("Number of Neighbors (k)")
+plt.ylabel("Score")
+plt.title("KNN Performance vs. Number of Neighbors")
+plt.legend()
+plt.grid(True)
+plt.show()

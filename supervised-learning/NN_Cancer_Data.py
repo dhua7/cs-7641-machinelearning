@@ -3,6 +3,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import classification_report
+import matplotlib.pyplot as plt
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -20,7 +21,7 @@ for col in ['Gender','Country_Region','Cancer_Type','Cancer_Stage']:
 
 #extracting features from data
 #and dropping patient id as that will not help in predicting
-X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score'])
+X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
 print(X.head())
 
@@ -42,8 +43,8 @@ X_Test_scaled = scale.fit_transform(X_Test)
 risk_results = []
 
 #loop over NN parameters, activation and number of layers
-activations = ['relu', 'tanh']
-hidden_layers = [(25,), (50,), (100,)]
+activations = ['relu', 'logistic']
+hidden_layers = [(2,), (5,),(7,), (10,),(15,),(25,), (50,)]
 
 for activation in activations:
     for layers in hidden_layers:
@@ -65,3 +66,15 @@ for activation in activations:
 risk_results_df = pd.DataFrame(risk_results)
 
 print(risk_results_df)
+
+#create visualizations to see progress in accuracy
+for activation in activations:
+    subset = risk_results_df[risk_results_df['activation'] == activation]
+    plt.plot([h[0] for h in subset['hiddenLayer']], subset['accuracy'], label=f'{activation} activation')
+
+plt.title("NN Accuracy by Hidden Layer Size (Cancer Type)")
+plt.xlabel("Hidden Layer Size")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid(True)
+plt.show()

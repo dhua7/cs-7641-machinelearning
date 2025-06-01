@@ -28,7 +28,7 @@ X_Test_scaled = scale.fit_transform(X_Test)
 bankrupt_results = []
 
 #loop over NN parameters, activation and number of layers
-activations = ['relu', 'tanh']
+activations = ['relu', 'logistic']
 hidden_layers = [(25,), (50,), (100,),(150,),(200,),(250,)]
 
 for activation in activations:

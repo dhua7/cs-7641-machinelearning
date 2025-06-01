@@ -3,6 +3,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.svm import SVC
 from sklearn.metrics import classification_report
+import matplotlib.pyplot as plt
 
 #insert data from cancer data set
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
@@ -50,3 +51,14 @@ bankrupt_results_df = pd.DataFrame(bankrupt_results)
 #stage_results_df = pd.DataFrame(stage_results)
 print(bankrupt_results_df)
 #print(stage_results_df)
+
+plt.figure(figsize=(10, 5))
+for kernel in kernels:
+    subset = bankrupt_results_df[bankrupt_results_df['Kernel'] == kernel]
+    plt.plot(subset['C'], subset['accuracy'], label=f'Type - {kernel}')
+plt.xlabel("C value")
+plt.ylabel("Accuracy")
+plt.title("SVM Accuracy by Kernel & C (Cancer Type)")
+plt.legend()
+plt.grid(True)
+plt.show()

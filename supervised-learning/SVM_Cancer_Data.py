@@ -3,6 +3,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.svm import SVC
 from sklearn.metrics import classification_report
+import matplotlib.pyplot as plt
+
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -20,7 +22,7 @@ for col in ['Gender','Country_Region','Cancer_Type','Cancer_Stage']:
 
 #extracting features from data
 #and dropping patient id as that will not help in predicting
-X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score'])
+X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
 print(X.head())
 
@@ -65,3 +67,14 @@ risk_results_df = pd.DataFrame(risk_results)
 #stage_results_df = pd.DataFrame(stage_results)
 print(risk_results_df)
 #print(stage_results_df)
+
+plt.figure(figsize=(10, 5))
+for kernel in kernels:
+    subset = risk_results_df[risk_results_df['Kernel'] == kernel]
+    plt.plot(subset['C'], subset['accuracy'], label=f'Type - {kernel}')
+plt.xlabel("C value")
+plt.ylabel("Accuracy")
+plt.title("SVM Accuracy by Kernel & C (Cancer Type)")
+plt.legend()
+plt.grid(True)
+plt.show()

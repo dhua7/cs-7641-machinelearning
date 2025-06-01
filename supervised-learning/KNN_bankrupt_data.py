@@ -3,6 +3,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import classification_report
+import matplotlib.pyplot as plt
 
 #insert data from cancer data set
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
@@ -82,3 +83,12 @@ print(classification_report(y_type_test, y_type_pred))
 print("Cancer Stage Prediction Report:")
 print(classification_report(y_stage_test, y_stage_pred))
 '''
+
+plt.figure(figsize=(10, 6))
+plt.plot(bankrupt_results_df["k"], bankrupt_results_df["accuracy"], label="Accuracy", marker='o')
+plt.xlabel("Number of Neighbors (k)")
+plt.ylabel("Score")
+plt.title("KNN Performance vs. Number of Neighbors")
+plt.legend()
+plt.grid(True)
+plt.show()
