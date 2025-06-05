@@ -4,6 +4,7 @@ from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.svm import SVC
 from sklearn.metrics import classification_report
 import matplotlib.pyplot as plt
+from sklearn.model_selection import cross_validate
 
 #insert data from cancer data set
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
@@ -28,15 +29,25 @@ X_Test_scaled = scale.fit_transform(X_Test)
 bankrupt_results = []
 
 #loop through SVM parameters
-kernels = ['linear','poly','rbf']
-cVals = [0.1,1,10]
+kernels = ['linear','poly']
+cVals = [0.1,1,10,100,10000]
 for kernel in kernels:
     for C in cVals:
         svm = SVC(kernel=kernel,C=C,gamma = 'scale')
-        svm.fit(X_train_scaled,y_bankrupt_train)
-        y_bankrupt_pred = svm.predict(X_Test_scaled)
-        bankrupt_report = classification_report(y_bankrupt_test, y_bankrupt_pred,output_dict=True)
+        #svm.fit(X_train_scaled,y_bankrupt_train)
+        #y_bankrupt_pred = svm.predict(X_Test_scaled)
+        #bankrupt_report = classification_report(y_bankrupt_test, y_bankrupt_pred,output_dict=True)
 
+
+        #Cross Validation
+        scores = cross_validate(svm,
+                                X_train_scaled,
+                                y_bankrupt_train,
+                                cv=5,
+                                scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
+                                return_train_score=False
+                                )
+        '''
         bankrupt_results.append({'Kernel':kernel,
                             'C':C,
                             'precision':bankrupt_report['macro avg']['precision'],
@@ -46,7 +57,15 @@ for kernel in kernels:
                             'recall_weighted':bankrupt_report['weighted avg']['recall'],
                             'f1_weighted':bankrupt_report['weighted avg']['f1-score'],
                             'accuracy':bankrupt_report['accuracy']})
-    
+        '''
+        bankrupt_results.append({'Kernel':kernel,
+                            'C':C,
+                            'precision': scores['test_precision_macro'].mean(),
+                            'recall': scores['test_recall_macro'].mean(),
+                            'f1': scores['test_f1_macro'].mean(),
+                            'accuracy': scores['test_accuracy'].mean()})
+        
+
 bankrupt_results_df = pd.DataFrame(bankrupt_results)
 #stage_results_df = pd.DataFrame(stage_results)
 print(bankrupt_results_df)
