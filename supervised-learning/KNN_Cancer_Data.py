@@ -4,6 +4,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import classification_report
 import matplotlib.pyplot as plt
+from sklearn.model_selection import cross_validate
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -46,19 +47,23 @@ klist = [1,2,5,10,20,50,100,150,200]
 
 for k in klist:
     knn_risk = KNeighborsClassifier(n_neighbors=k)
-    knn_risk.fit(X_train_scaled, y_risk_train)
-    y_risk_pred = knn_risk.predict(X_Test_scaled)
+    #knn_risk.fit(X_train_scaled, y_risk_train)
+    #y_risk_pred = knn_risk.predict(X_Test_scaled)
+    #risk_report = classification_report(y_risk_test, y_risk_pred, output_dict=True)
 
-    risk_report = classification_report(y_risk_test, y_risk_pred, output_dict=True)
+    scores = cross_validate(knn_risk,
+                            X_train_scaled,
+                            y_risk_train,
+                            cv=5,
+                            scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
+                            return_train_score=False
+                            )
 
     risk_results.append({'k':k,
-                         'precision':risk_report['macro avg']['precision'],
-                         'recall':risk_report['macro avg']['recall'],
-                         'f1':risk_report['macro avg']['f1-score'],
-                         'precision_weighted':risk_report['weighted avg']['precision'],
-                         'recall_weighted':risk_report['weighted avg']['recall'],
-                         'f1_weighted':risk_report['weighted avg']['f1-score'],
-                         'accuracy':risk_report['accuracy']})
+                        'precision': scores['test_precision_macro'].mean(),
+                        'recall': scores['test_recall_macro'].mean(),
+                        'f1': scores['test_f1_macro'].mean(),
+                        'accuracy': scores['test_accuracy'].mean()})
 '''
     knn_stage = KNeighborsClassifier(n_neighbors=k)
     knn_stage.fit(X_train_scaled, y_stage_train)
@@ -103,7 +108,7 @@ plt.figure(figsize=(10, 6))
 plt.plot(risk_results_df["k"], risk_results_df["accuracy"], label="Accuracy", marker='o')
 plt.xlabel("Number of Neighbors (k)")
 plt.ylabel("Score")
-plt.title("KNN Performance vs. Number of Neighbors")
+plt.title("Cancer Data: KNN Performance vs. Number of Neighbors")
 plt.legend()
 plt.grid(True)
 plt.show()

@@ -4,6 +4,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import classification_report
 import matplotlib.pyplot as plt
+from sklearn.model_selection import cross_validate
 
 #insert data from cancer data set
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
@@ -31,19 +32,23 @@ klist = [1,2,5,10,20,50,100]
 
 for k in klist:
     knn_bankrupt = KNeighborsClassifier(n_neighbors=k)
-    knn_bankrupt.fit(X_train_scaled, y_bankrupt_train)
-    y_bankrupt_pred = knn_bankrupt.predict(X_Test_scaled)
+    #knn_bankrupt.fit(X_train_scaled, y_bankrupt_train)
+    #y_bankrupt_pred = knn_bankrupt.predict(X_Test_scaled)
+    #bankrupt_report = classification_report(y_bankrupt_test, y_bankrupt_pred, output_dict=True)
 
-    bankrupt_report = classification_report(y_bankrupt_test, y_bankrupt_pred, output_dict=True)
+    scores = cross_validate(knn_bankrupt,
+                            X_train_scaled,
+                            y_bankrupt_train,
+                            cv=5,
+                            scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
+                            return_train_score=False
+                            )
 
     bankrupt_results.append({'k':k,
-                         'precision':bankrupt_report['macro avg']['precision'],
-                         'recall':bankrupt_report['macro avg']['recall'],
-                         'f1':bankrupt_report['macro avg']['f1-score'],
-                         'precision_weighted':bankrupt_report['weighted avg']['precision'],
-                         'recall_weighted':bankrupt_report['weighted avg']['recall'],
-                         'f1_weighted':bankrupt_report['weighted avg']['f1-score'],
-                         'accuracy':bankrupt_report['accuracy']})
+                            'precision': scores['test_precision_macro'].mean(),
+                            'recall': scores['test_recall_macro'].mean(),
+                            'f1': scores['test_f1_macro'].mean(),
+                            'accuracy': scores['test_accuracy'].mean()})
 '''
     knn_stage = KNeighborsClassifier(n_neighbors=k)
     knn_stage.fit(X_train_scaled, y_stage_train)
@@ -88,7 +93,7 @@ plt.figure(figsize=(10, 6))
 plt.plot(bankrupt_results_df["k"], bankrupt_results_df["accuracy"], label="Accuracy", marker='o')
 plt.xlabel("Number of Neighbors (k)")
 plt.ylabel("Score")
-plt.title("KNN Performance vs. Number of Neighbors")
+plt.title("Bankruptcy Data: KNN Performance vs. Number of Neighbors")
 plt.legend()
 plt.grid(True)
 plt.show()

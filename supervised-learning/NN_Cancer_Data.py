@@ -4,6 +4,7 @@ from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import classification_report
 import matplotlib.pyplot as plt
+from sklearn.model_selection import cross_validate
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -48,20 +49,25 @@ hidden_layers = [(2,), (5,),(7,), (10,),(15,),(25,), (50,)]
 
 for activation in activations:
     for layers in hidden_layers:
-        nn_risk = MLPClassifier(hidden_layer_sizes=layers,activation=activation,max_iter=250,random_state=38)
-        nn_risk.fit(X_train_scaled,y_risk_train)
-        y_risk_pred = nn_risk.predict(X_Test_scaled)
-        risk_report = classification_report(y_risk_test,y_risk_pred,output_dict=True)
+        nn_risk = MLPClassifier(solver='adam',hidden_layer_sizes=layers,activation=activation,max_iter=500,random_state=38)
+        #nn_risk.fit(X_train_scaled,y_risk_train)
+        #y_risk_pred = nn_risk.predict(X_Test_scaled)
+        #risk_report = classification_report(y_risk_test,y_risk_pred,output_dict=True)
+
+        scores = cross_validate(nn_risk,
+                                X_train_scaled,
+                                y_risk_train,
+                                cv=5,
+                                scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
+                                return_train_score=False
+                                )
 
         risk_results.append({'activation':activation,
                             'hiddenLayer':layers,
-                            'precision':risk_report['macro avg']['precision'],
-                            'recall':risk_report['macro avg']['recall'],
-                            'f1':risk_report['macro avg']['f1-score'],
-                            'precision_weighted':risk_report['weighted avg']['precision'],
-                            'recall_weighted':risk_report['weighted avg']['recall'],
-                            'f1_weighted':risk_report['weighted avg']['f1-score'],
-                            'accuracy':risk_report['accuracy']})
+                            'precision': scores['test_precision_macro'].mean(),
+                            'recall': scores['test_recall_macro'].mean(),
+                            'f1': scores['test_f1_macro'].mean(),
+                            'accuracy': scores['test_accuracy'].mean()})
         
 risk_results_df = pd.DataFrame(risk_results)
 
@@ -72,7 +78,7 @@ for activation in activations:
     subset = risk_results_df[risk_results_df['activation'] == activation]
     plt.plot([h[0] for h in subset['hiddenLayer']], subset['accuracy'], label=f'{activation} activation')
 
-plt.title("NN Accuracy by Hidden Layer Size (Cancer Type)")
+plt.title("Cancer Data: NN Accuracy by Hidden Layer Size")
 plt.xlabel("Hidden Layer Size")
 plt.ylabel("Accuracy")
 plt.legend()

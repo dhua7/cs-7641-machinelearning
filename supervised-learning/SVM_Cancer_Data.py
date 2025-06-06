@@ -91,7 +91,7 @@ for kernel in kernels:
     plt.plot(subset['C'], subset['accuracy'], label=f'Type - {kernel}')
 plt.xlabel("C value")
 plt.ylabel("Accuracy")
-plt.title("SVM Accuracy by Kernel & C (Cancer Type)")
+plt.title("Cancer Data: SVM Accuracy by Kernel & C")
 plt.legend()
 plt.grid(True)
 plt.show()

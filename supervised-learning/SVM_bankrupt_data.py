@@ -30,7 +30,7 @@ bankrupt_results = []
 
 #loop through SVM parameters
 kernels = ['linear','poly']
-cVals = [0.1,1,10,100,10000]
+cVals = [0.1,0.2,0.5,0.75,1,5,10]
 for kernel in kernels:
     for C in cVals:
         svm = SVC(kernel=kernel,C=C,gamma = 'scale')
@@ -77,7 +77,7 @@ for kernel in kernels:
     plt.plot(subset['C'], subset['accuracy'], label=f'Type - {kernel}')
 plt.xlabel("C value")
 plt.ylabel("Accuracy")
-plt.title("SVM Accuracy by Kernel & C (Cancer Type)")
+plt.title("Bankruptcy Data: SVM Accuracy by Kernel & C")
 plt.legend()
 plt.grid(True)
 plt.show()
