@@ -45,7 +45,7 @@ for kernel in kernels:
                                 y_bankrupt_train,
                                 cv=5,
                                 scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
-                                return_train_score=False
+                                return_train_score=True
                                 )
         '''
         bankrupt_results.append({'Kernel':kernel,
@@ -60,10 +60,14 @@ for kernel in kernels:
         '''
         bankrupt_results.append({'Kernel':kernel,
                             'C':C,
-                            'precision': scores['test_precision_macro'].mean(),
-                            'recall': scores['test_recall_macro'].mean(),
-                            'f1': scores['test_f1_macro'].mean(),
-                            'accuracy': scores['test_accuracy'].mean()})
+                            'precisionTest': scores['test_precision_macro'].mean(),
+                            'recallTest': scores['test_recall_macro'].mean(),
+                            'f1Test': scores['test_f1_macro'].mean(),
+                            'accuracyTest': scores['test_accuracy'].mean(),
+                            'precisionTrain': scores['train_precision_macro'].mean(),
+                            'recallTrain': scores['train_recall_macro'].mean(),
+                            'f1Train': scores['train_f1_macro'].mean(),
+                            'accuracyTrain': scores['train_accuracy'].mean()})
         
 
 bankrupt_results_df = pd.DataFrame(bankrupt_results)
@@ -74,7 +78,12 @@ print(bankrupt_results_df)
 plt.figure(figsize=(10, 5))
 for kernel in kernels:
     subset = bankrupt_results_df[bankrupt_results_df['Kernel'] == kernel]
-    plt.plot(subset['C'], subset['accuracy'], label=f'Type - {kernel}')
+    x_vals = subset['C']
+    
+    plt.plot(x_vals, subset['accuracyTrain'], linestyle='--', marker='o', label=f'{kernel} - train')
+    plt.plot(x_vals, subset['accuracyTest'], linestyle='-', marker='s', label=f'{kernel} - test')
+
+
 plt.xlabel("C value")
 plt.ylabel("Accuracy")
 plt.title("Bankruptcy Data: SVM Accuracy by Kernel & C")

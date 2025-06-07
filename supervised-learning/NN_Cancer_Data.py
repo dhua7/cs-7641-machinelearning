@@ -59,15 +59,19 @@ for activation in activations:
                                 y_risk_train,
                                 cv=5,
                                 scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
-                                return_train_score=False
+                                return_train_score=True
                                 )
 
         risk_results.append({'activation':activation,
                             'hiddenLayer':layers,
-                            'precision': scores['test_precision_macro'].mean(),
-                            'recall': scores['test_recall_macro'].mean(),
-                            'f1': scores['test_f1_macro'].mean(),
-                            'accuracy': scores['test_accuracy'].mean()})
+                            'precisionTest': scores['test_precision_macro'].mean(),
+                            'recallTest': scores['test_recall_macro'].mean(),
+                            'f1Test': scores['test_f1_macro'].mean(),
+                            'accuracyTest': scores['test_accuracy'].mean(),
+                            'precisionTrain': scores['train_precision_macro'].mean(),
+                            'recallTrain': scores['train_recall_macro'].mean(),
+                            'f1Train': scores['train_f1_macro'].mean(),
+                            'accuracyTrain': scores['train_accuracy'].mean()})
         
 risk_results_df = pd.DataFrame(risk_results)
 
@@ -76,7 +80,10 @@ print(risk_results_df)
 #create visualizations to see progress in accuracy
 for activation in activations:
     subset = risk_results_df[risk_results_df['activation'] == activation]
-    plt.plot([h[0] for h in subset['hiddenLayer']], subset['accuracy'], label=f'{activation} activation')
+    x_vals = [h[0] for h in subset['hiddenLayer']]
+    
+    plt.plot(x_vals, subset['accuracyTrain'], linestyle='--', marker='o', label=f'{activation} - train')
+    plt.plot(x_vals, subset['accuracyTest'], linestyle='-', marker='s', label=f'{activation} - test')
 
 plt.title("Cancer Data: NN Accuracy by Hidden Layer Size")
 plt.xlabel("Hidden Layer Size")

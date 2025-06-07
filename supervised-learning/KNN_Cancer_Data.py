@@ -56,14 +56,18 @@ for k in klist:
                             y_risk_train,
                             cv=5,
                             scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
-                            return_train_score=False
+                            return_train_score=True
                             )
 
     risk_results.append({'k':k,
-                        'precision': scores['test_precision_macro'].mean(),
-                        'recall': scores['test_recall_macro'].mean(),
-                        'f1': scores['test_f1_macro'].mean(),
-                        'accuracy': scores['test_accuracy'].mean()})
+                            'precisionTest': scores['test_precision_macro'].mean(),
+                            'recallTest': scores['test_recall_macro'].mean(),
+                            'f1Test': scores['test_f1_macro'].mean(),
+                            'accuracyTest': scores['test_accuracy'].mean(),
+                            'precisionTrain': scores['train_precision_macro'].mean(),
+                            'recallTrain': scores['train_recall_macro'].mean(),
+                            'f1Train': scores['train_f1_macro'].mean(),
+                            'accuracyTrain': scores['train_accuracy'].mean()})
 '''
     knn_stage = KNeighborsClassifier(n_neighbors=k)
     knn_stage.fit(X_train_scaled, y_stage_train)
@@ -86,6 +90,16 @@ risk_results_df = pd.DataFrame(risk_results)
 print(risk_results_df)
 #print(stage_results_df)
 #commenting out below, for testing only one neighbor value
+
+plt.figure(figsize=(10, 6))
+plt.plot(risk_results_df["k"], risk_results_df["accuracyTest"], label="Test Accuracy", marker='o')
+plt.plot(risk_results_df["k"], risk_results_df["accuracyTrain"], label="Train Accuracy", marker='s', linestyle='--')
+plt.xlabel("Number of Neighbors (k)")
+plt.ylabel("Score")
+plt.title("Cancer Data: KNN Performance vs. Number of Neighbors")
+plt.legend()
+plt.grid(True)
+plt.show()
 '''
 knn_type = Pipeline([('scaler', StandardScaler()),('knn', KNeighborsClassifier(n_neighbors=3))])
 knn_type.fit(X_train, y_type_train)
@@ -104,11 +118,3 @@ print("Cancer Stage Prediction Report:")
 print(classification_report(y_stage_test, y_stage_pred))
 '''
 
-plt.figure(figsize=(10, 6))
-plt.plot(risk_results_df["k"], risk_results_df["accuracy"], label="Accuracy", marker='o')
-plt.xlabel("Number of Neighbors (k)")
-plt.ylabel("Score")
-plt.title("Cancer Data: KNN Performance vs. Number of Neighbors")
-plt.legend()
-plt.grid(True)
-plt.show()

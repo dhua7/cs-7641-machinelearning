@@ -30,11 +30,11 @@ bankrupt_results = []
 
 #loop over NN parameters, activation and number of layers
 activations = ['relu', 'logistic']
-hidden_layers = [(25,), (50,), (100,),(150,),(200,),(250,)]
-
+hidden_layers = [(25,), (50,), (100,),(200,),(500,),(1000,),(2000,),(5000,)]
+#hidden_layers = [(5000,)]
 for activation in activations:
     for layers in hidden_layers:
-        nn_bankrupt = MLPClassifier(solver='adam',hidden_layer_sizes=layers,activation=activation,max_iter=500,random_state=38)
+        nn_bankrupt = MLPClassifier(solver='adam',hidden_layer_sizes=layers,activation=activation,max_iter=1000,random_state=38)
         #nn_bankrupt.fit(X_train_scaled,y_bankrupt_train)
         #y_bankrupt_pred = nn_bankrupt.predict(X_Test_scaled)
         #bankrupt_report = classification_report(y_bankrupt_test,y_bankrupt_pred,output_dict=True)
@@ -44,15 +44,19 @@ for activation in activations:
                                 y_bankrupt_train,
                                 cv=5,
                                 scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
-                                return_train_score=False
+                                return_train_score=True
                                 )
 
         bankrupt_results.append({'activation':activation,
-                                'hiddenLayer':layers,
-                                'precision': scores['test_precision_macro'].mean(),
-                                'recall': scores['test_recall_macro'].mean(),
-                                'f1': scores['test_f1_macro'].mean(),
-                                'accuracy': scores['test_accuracy'].mean()})
+                            'hiddenLayer':layers,
+                            'precisionTest': scores['test_precision_macro'].mean(),
+                            'recallTest': scores['test_recall_macro'].mean(),
+                            'f1Test': scores['test_f1_macro'].mean(),
+                            'accuracyTest': scores['test_accuracy'].mean(),
+                            'precisionTrain': scores['train_precision_macro'].mean(),
+                            'recallTrain': scores['train_recall_macro'].mean(),
+                            'f1Train': scores['train_f1_macro'].mean(),
+                            'accuracyTrain': scores['train_accuracy'].mean()})
         
 bankrupt_results_df = pd.DataFrame(bankrupt_results)
 
@@ -61,7 +65,10 @@ print(bankrupt_results_df)
 #create visualizations to see progress in accuracy
 for activation in activations:
     subset = bankrupt_results_df[bankrupt_results_df['activation'] == activation]
-    plt.plot([h[0] for h in subset['hiddenLayer']], subset['accuracy'], label=f'{activation} activation')
+    x_vals = [h[0] for h in subset['hiddenLayer']]
+    
+    plt.plot(x_vals, subset['accuracyTrain'], linestyle='--', marker='o', label=f'{activation} - train')
+    plt.plot(x_vals, subset['accuracyTest'], linestyle='-', marker='s', label=f'{activation} - test')
 
 plt.title("Bankruptcy Data: NN Accuracy by Hidden Layer Size")
 plt.xlabel("Hidden Layer Size")
