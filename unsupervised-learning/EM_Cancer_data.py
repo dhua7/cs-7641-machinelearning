@@ -32,7 +32,9 @@ X = pd.concat([cancerData_num.reset_index(drop=True), cancerData_cat_encoded_df.
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
 print(X.head())
 
-componentsList = [2,5,10,25]
+X.columns = X.columns.astype(str)
+
+componentsList = [2,5,10,25,50,100]
 
 risk_results = []
 aics = []

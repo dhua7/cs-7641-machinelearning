@@ -48,7 +48,7 @@ X_2d = reducer.fit_transform(X_scaled)
 pca = PCA(n_components=2)
 X_2d = pca.fit_transform(X)
 
-clustersList = [2,5,10,15,25]
+clustersList = [2,3,5,10,15,25]
 
 risk_results = []
 inertias = []

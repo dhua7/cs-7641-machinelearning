@@ -15,17 +15,17 @@ scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
 bankrupt_results = []
-componentsList = [2,10,15,25]
+componentsList = [2,3,4,5]
 
 aics = []
 bics = []
 for components in componentsList:
-    EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X)
-    aics.append(EM_cancer.aic(X))
+    EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X_scaled)
+    aics.append(EM_cancer.aic(X_scaled))
     bics.append(EM_cancer.bic(X))
     bankrupt_results.append({'n_components':components,
-                         'aic':EM_cancer.aic(X),
-                         'bic':EM_cancer.bic(X)})
+                         'aic':EM_cancer.aic(X_scaled),
+                         'bic':EM_cancer.bic(X_scaled)})
     
 
 bankrupt_results_df = pd.DataFrame(bankrupt_results)
