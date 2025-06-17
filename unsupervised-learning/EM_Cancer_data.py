@@ -20,7 +20,7 @@ cancerData_num = cancerData.drop(columns=categorical_cols + ['Patient_ID', 'Coun
 cancerData_cat = cancerData[categorical_cols]
 
 #one hot encode
-encoder = OneHotEncoder(sparse=False, handle_unknown='ignore')
+encoder = OneHotEncoder(handle_unknown='ignore',sparse_output=False)
 cancerData_cat_encoded = encoder.fit_transform(cancerData_cat)
 cancerData_cat_encoded_df = pd.DataFrame(cancerData_cat_encoded)
 

@@ -24,7 +24,7 @@ cancerData_num = cancerData.drop(columns=categorical_cols + ['Patient_ID', 'Coun
 cancerData_cat = cancerData[categorical_cols]
 
 #one hot encode
-encoder = OneHotEncoder(sparse=False, handle_unknown='ignore')
+encoder = OneHotEncoder(handle_unknown='ignore', sparse_output=False)
 cancerData_cat_encoded = encoder.fit_transform(cancerData_cat)
 cancerData_cat_encoded_df = pd.DataFrame(cancerData_cat_encoded)
 
@@ -36,6 +36,8 @@ X = pd.concat([cancerData_num.reset_index(drop=True), cancerData_cat_encoded_df.
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
 print(X.head())
 
+X.columns = X.columns.astype(str)
+
 '''
 # Use UMAP to reduce to 2D for visualization
 reducer = umap.UMAP(n_components=2, random_state=42)
@@ -46,7 +48,7 @@ X_2d = reducer.fit_transform(X_scaled)
 pca = PCA(n_components=2)
 X_2d = pca.fit_transform(X)
 
-clustersList = [2,10,25,50,100,250,500,1000]
+clustersList = [2,5,10,15,25]
 
 risk_results = []
 inertias = []
