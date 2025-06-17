@@ -1,0 +1,45 @@
+import pandas as pd
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+import matplotlib.pyplot as plt
+
+
+#insert data from cancer data set
+bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
+
+X = bankruptcyData
+print(X.head())
+
+#scale features
+scale = StandardScaler()
+X_scaled = scale.fit_transform(X)
+
+bankrupt_results = []
+componentsList = [2,10,15,25]
+
+aics = []
+bics = []
+for components in componentsList:
+    EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X)
+    aics.append(EM_cancer.aic(X))
+    bics.append(EM_cancer.bic(X))
+    bankrupt_results.append({'n_components':components,
+                         'aic':EM_cancer.aic(X),
+                         'bic':EM_cancer.bic(X)})
+    
+
+bankrupt_results_df = pd.DataFrame(bankrupt_results)
+#stage_results_df = pd.DataFrame(stage_results)
+print(bankrupt_results_df)
+
+# Plot AIC and BIC
+plt.figure(figsize=(8, 5))
+plt.plot(componentsList, aics, label='AIC', marker='o')
+plt.plot(componentsList, bics, label='BIC', marker='o')
+plt.xlabel('Number of Components')
+plt.ylabel('Score')
+plt.title('GMM Model Selection: AIC vs BIC')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
