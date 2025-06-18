@@ -32,7 +32,7 @@ cancerData_cat_encoded_df = pd.DataFrame(cancerData_cat_encoded)
 scale = StandardScaler()
 cancerData_num_scaled = scale.fit_transform(cancerData_num)
 
-X = pd.concat([cancerData_num.reset_index(drop=True), cancerData_cat_encoded_df.reset_index(drop=True)], axis=1)
+X = pd.concat([pd.DataFrame(cancerData_num_scaled, columns=cancerData_num.columns).reset_index(drop=True),cancerData_cat_encoded_df.reset_index(drop=True)], axis=1)
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
 print(X.head())
 
@@ -48,7 +48,7 @@ X_2d = reducer.fit_transform(X_scaled)
 pca = PCA(n_components=2)
 X_2d = pca.fit_transform(X)
 
-clustersList = [2,3,5,10,15,25]
+clustersList = [2,5,10,25,50,100,250]
 
 risk_results = []
 inertias = []
