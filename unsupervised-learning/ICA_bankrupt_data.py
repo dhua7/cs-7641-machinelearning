@@ -12,7 +12,6 @@ X = bankruptcyData
 scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
-X.columns = X.columns.astype(str)
 # ICA: choose number of components (≤ number of features)
 n_components = min(X_scaled.shape[1], 50)  
 ica = FastICA(n_components=n_components, random_state=38, max_iter=1000)
@@ -32,4 +31,3 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-X_ica = ica.fit_transform(X_scaled)
