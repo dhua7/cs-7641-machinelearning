@@ -1,11 +1,12 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.preprocessing import StandardScaler, LabelEncoder, OneHotEncoder
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import classification_report
 import matplotlib.pyplot as plt
 from sklearn.model_selection import cross_validate
 
+'''
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
 
@@ -19,7 +20,32 @@ for col in ['Gender','Country_Region','Cancer_Type','Cancer_Stage']:
     e = LabelEncoder()
     cancerData[col] = e.fit_transform(cancerData[col])
     encoded[col] = e
+'''
 
+#insert data from cancer data set
+cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
+
+
+#add column of risk for binary classification 1:high severity 0:low severity
+cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
+
+categorical_cols = ['Gender','Cancer_Type','Cancer_Stage']
+cancerData_num = cancerData.drop(columns=categorical_cols + ['Patient_ID', 'Country_Region', 'Year'])
+cancerData_cat = cancerData[categorical_cols]
+
+#one hot encode
+encoder = OneHotEncoder(handle_unknown='ignore', sparse_output=False)
+cancerData_cat_encoded = encoder.fit_transform(cancerData_cat)
+cancerData_cat_encoded_df = pd.DataFrame(cancerData_cat_encoded)
+
+#scale numerical data
+scale = StandardScaler()
+cancerData_num_scaled = scale.fit_transform(cancerData_num)
+
+X = pd.concat([pd.DataFrame(cancerData_num_scaled, columns=cancerData_num.columns).reset_index(drop=True),cancerData_cat_encoded_df.reset_index(drop=True)], axis=1)
+#X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
+
+X.columns = X.columns.astype(str)
 #extracting features from data
 #and dropping patient id as that will not help in predicting
 X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])

@@ -3,6 +3,9 @@ import numpy as np
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.mixture import GaussianMixture
+
 
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
 
@@ -43,3 +46,62 @@ print(X_pca.shape)
 print(X_pca[:5])  # Show first 5 rows
 X_pca_df = pd.DataFrame(X_pca, columns=[f'PC{i+1}' for i in range(X_pca.shape[1])])
 print(X_pca_df)
+
+
+############################################################################################### Kmeans ##############################################################################################
+bankrupt_results_kmeans = []
+clustersList = [2,10,25,50,100,250,500]
+inertias = []
+
+for clusters in clustersList:
+    kmeans_bankrupt = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_pca)
+    inertias.append(kmeans_bankrupt.inertia_)
+    bankrupt_results_kmeans.append({clusters:kmeans_bankrupt.inertia_})
+
+bankrupt_results_kmeans_df = pd.DataFrame(bankrupt_results_kmeans)
+#stage_results_df = pd.DataFrame(stage_results)
+print(bankrupt_results_kmeans_df)
+
+#plot elbow curve
+plt.figure(figsize=(6, 4))
+plt.plot(clustersList, inertias, marker='o')
+plt.title('Elbow Method: Inertia vs. Cluster Count')
+plt.xlabel('Number of Clusters')
+plt.ylabel('Total Within-Cluster SS (Inertia)')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+
+############################################################################################### EM ##################################################################################################
+bankrupt_results_EM = []
+componentsList = [2,3,4,5]
+
+aics = []
+bics = []
+for components in componentsList:
+    EM_bankrupt = GaussianMixture(n_components=components, random_state=38).fit(X_pca)
+    aics.append(EM_bankrupt.aic(X_pca))
+    bics.append(EM_bankrupt.bic(X_pca))
+    bankrupt_results_EM.append({'n_components':components,
+                         'aic':EM_bankrupt.aic(X_pca),
+                         'bic':EM_bankrupt.bic(X_pca)})
+    
+
+bankrupt_results_EM_df = pd.DataFrame(bankrupt_results_EM)
+#stage_results_df = pd.DataFrame(stage_results)
+print(bankrupt_results_EM_df)
+
+# Plot AIC and BIC
+plt.figure(figsize=(8, 5))
+plt.plot(componentsList, aics, label='AIC', marker='o')
+plt.plot(componentsList, bics, label='BIC', marker='o')
+plt.xlabel('Number of Components')
+plt.ylabel('Score')
+plt.title('GMM Model Selection: AIC vs BIC')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+

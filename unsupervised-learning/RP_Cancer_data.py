@@ -3,6 +3,11 @@ from sklearn import random_projection
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 import matplotlib.pyplot as plt
 import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.mixture import GaussianMixture
+from sklearn.model_selection import train_test_split
+from sklearn.model_selection import cross_validate
+from sklearn.neural_network import MLPClassifier
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -43,3 +48,127 @@ X_rp.shape
 
 X_rp_df = pd.DataFrame(X_rp, columns=[f'RP{i+1}' for i in range(X_rp.shape[1])])
 print(X_rp_df.head())
+
+############################################################################################### Kmeans ##############################################################################################
+risk_results_kmeans = []
+clustersList = [2,10,25,50,100,250,500]
+inertias = []
+
+for clusters in clustersList:
+    kmeans_cancer = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_rp)
+    inertias.append(kmeans_cancer.inertia_)
+    risk_results_kmeans.append({clusters:kmeans_cancer.inertia_})
+
+risk_results_kmeans_df = pd.DataFrame(risk_results_kmeans)
+#stage_results_df = pd.DataFrame(stage_results)
+print(risk_results_kmeans_df)
+
+#plot elbow curve
+plt.figure(figsize=(6, 4))
+plt.plot(clustersList, inertias, marker='o')
+plt.title('Elbow Method: Inertia vs. Cluster Count')
+plt.xlabel('Number of Clusters')
+plt.ylabel('Total Within-Cluster SS (Inertia)')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+
+############################################################################################### EM ##################################################################################################
+risk_results_EM = []
+componentsList = [2,3,4,5]
+
+aics = []
+bics = []
+for components in componentsList:
+    EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X_rp)
+    aics.append(EM_cancer.aic(X_rp))
+    bics.append(EM_cancer.bic(X_rp))
+    risk_results_EM.append({'n_components':components,
+                         'aic':EM_cancer.aic(X_rp),
+                         'bic':EM_cancer.bic(X_rp)})
+    
+
+risk_results_EM_df = pd.DataFrame(risk_results_EM)
+#stage_results_df = pd.DataFrame(stage_results)
+print(risk_results_EM_df)
+
+# Plot AIC and BIC
+plt.figure(figsize=(8, 5))
+plt.plot(componentsList, aics, label='AIC', marker='o')
+plt.plot(componentsList, bics, label='BIC', marker='o')
+plt.xlabel('Number of Components')
+plt.ylabel('Score')
+plt.title('GMM Model Selection: AIC vs BIC')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+############################################################################################### NN ################################################################################################## 
+X_NN = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
+
+Y_CancerSurvival = cancerData['risk']
+
+X_NN_rp = rp.fit_transform(X_NN)
+
+#Split data
+X_train, X_Test, y_risk_train, y_risk_test = train_test_split(X_NN_rp,Y_CancerSurvival,test_size=0.3,random_state=38)
+#_, _, y_stage_train, y_stage_test = train_test_split(X,Y_CancerStage,test_size=0.2,random_state=38)
+
+#test with multiple neighbors
+#scale features
+scale = StandardScaler()
+X_train_scaled = scale.fit_transform(X_train)
+X_Test_scaled = scale.fit_transform(X_Test)
+
+risk_NN_results = []
+
+#loop over NN parameters, activation and number of layers
+activations = ['relu', 'logistic']
+hidden_layers = [(2,), (5,),(7,), (10,),(15,),(25,), (50,)]
+
+for activation in activations:
+    for layers in hidden_layers:
+        nn_risk = MLPClassifier(solver='adam',hidden_layer_sizes=layers,activation=activation,max_iter=500,random_state=38)
+        #nn_risk.fit(X_train_scaled,y_risk_train)
+        #y_risk_pred = nn_risk.predict(X_Test_scaled)
+        #risk_report = classification_report(y_risk_test,y_risk_pred,output_dict=True)
+
+        scores = cross_validate(nn_risk,
+                                X_train_scaled,
+                                y_risk_train,
+                                cv=5,
+                                scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
+                                return_train_score=True
+                                )
+
+        risk_NN_results.append({'activation':activation,
+                            'hiddenLayer':layers,
+                            'precisionTest': scores['test_precision_macro'].mean(),
+                            'recallTest': scores['test_recall_macro'].mean(),
+                            'f1Test': scores['test_f1_macro'].mean(),
+                            'accuracyTest': scores['test_accuracy'].mean(),
+                            'precisionTrain': scores['train_precision_macro'].mean(),
+                            'recallTrain': scores['train_recall_macro'].mean(),
+                            'f1Train': scores['train_f1_macro'].mean(),
+                            'accuracyTrain': scores['train_accuracy'].mean()})
+        
+risk_NN_results_df = pd.DataFrame(risk_NN_results)
+
+print(risk_NN_results_df)
+
+#create visualizations to see progress in accuracy
+for activation in activations:
+    subset = risk_NN_results_df[risk_NN_results_df['activation'] == activation]
+    x_vals = [h[0] for h in subset['hiddenLayer']]
+    
+    plt.plot(x_vals, subset['accuracyTrain'], linestyle='--', marker='o', label=f'{activation} - train')
+    plt.plot(x_vals, subset['accuracyTest'], linestyle='-', marker='s', label=f'{activation} - test')
+
+plt.title("Cancer Data: NN Accuracy by Hidden Layer Size")
+plt.xlabel("Hidden Layer Size")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid(True)
+plt.show()
