@@ -68,6 +68,7 @@ opt_df = pd.DataFrame(optInertias)
 print(opt_df)
 
 print(np.std(optInertias))
+print(np.std(optInertias)/np.mean(optInertias))
 '''
 
 ############################################################################################### EM ##################################################################################################
@@ -110,8 +111,8 @@ for r in range(20):  # try multiple seeds
 
     # GMM
     gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_scaled_ica)
-    aics.append(gmm.aic(X_scaled_ica))
-    bics.append(gmm.bic(X_scaled_ica))
+    optaics.append(gmm.aic(X_scaled_ica))
+    optbics.append(gmm.bic(X_scaled_ica))
 
 opt_aic_df = pd.DataFrame(optaics)
 opt_bic_df = pd.DataFrame(optbics)
@@ -120,5 +121,7 @@ print(opt_bic_df)
 
 print(np.std(optaics))
 print(np.std(optbics))
-    
+print(np.std(optaics)/np.mean(optaics))
+print(np.std(optbics)/np.mean(optbics))
+
 '''

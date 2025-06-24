@@ -2,6 +2,7 @@ import pandas as pd
 from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 import matplotlib.pyplot as plt
+import numpy as np
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -64,16 +65,16 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optaics = []
 optbics = []
 
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X)
-    aics.append(gmm.aic(X))
-    bics.append(gmm.bic(X))
+    gmm = GaussianMixture(n_components=25, random_state=r).fit(X)
+    optaics.append(gmm.aic(X))
+    optbics.append(gmm.bic(X))
 
 opt_aic_df = pd.DataFrame(optaics)
 opt_bic_df = pd.DataFrame(optbics)
@@ -82,5 +83,6 @@ print(opt_bic_df)
 
 print(np.std(optaics))
 print(np.std(optbics))
+print(np.std(optaics)/np.mean(optaics))
+print(np.std(optbics)/np.mean(optbics))
     
-'''

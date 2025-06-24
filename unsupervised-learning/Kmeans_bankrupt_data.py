@@ -41,7 +41,7 @@ plt.show()
 
 
 optInertias = []
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
     # KMeans
     kmeans = KMeans(n_clusters=100, random_state=r, n_init='auto').fit(X_scaled)
     optInertias.append(kmeans.inertia_)
@@ -50,3 +50,4 @@ opt_df = pd.DataFrame(optInertias)
 print(opt_df)
 
 print(np.std(optInertias))
+print(np.std(optInertias)/np.mean(optInertias))
