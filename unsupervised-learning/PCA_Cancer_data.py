@@ -72,13 +72,14 @@ print(X_pca_df.head())
 
 ############################################################################################### Kmeans ##############################################################################################
 risk_results_kmeans = []
-clustersList = [2,10,25,50,100,250,500]
+clustersList = [2,5,10,25,50,100,200,500,750,1000]
 inertias = []
 
 for clusters in clustersList:
     kmeans_cancer = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_pca)
     inertias.append(kmeans_cancer.inertia_)
-    risk_results_kmeans.append({clusters:kmeans_cancer.inertia_})
+    risk_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_})
+    
 
 risk_results_kmeans_df = pd.DataFrame(risk_results_kmeans)
 #stage_results_df = pd.DataFrame(stage_results)

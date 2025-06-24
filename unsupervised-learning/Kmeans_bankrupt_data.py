@@ -25,7 +25,7 @@ inertias = []
 for clusters in clustersList:
     kmeans_bankrupt = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_scaled)
     inertias.append(kmeans_bankrupt.inertia_)
-    bankrupt_results.append({clusters:kmeans_bankrupt.inertia_})
+    bankrupt_results.append({'n_clusters': clusters, 'inertia': kmeans_bankrupt.inertia_})
     
     # Plot the UMAP-transformed data colored by cluster assignment
     plt.figure(figsize=(6, 5))

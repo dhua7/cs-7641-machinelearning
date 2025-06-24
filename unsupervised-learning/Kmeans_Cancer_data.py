@@ -38,17 +38,8 @@ print(X.head())
 
 X.columns = X.columns.astype(str)
 
-'''
-# Use UMAP to reduce to 2D for visualization
-reducer = umap.UMAP(n_components=2, random_state=42)
-X_2d = reducer.fit_transform(X_scaled)
-'''
 
-# Reduce to 2D for plotting before loop
-pca = PCA(n_components=2)
-X_2d = pca.fit_transform(X)
-
-clustersList = [2,5,10,25,50,100,250]
+clustersList = [2,5,10,25,50,100,200,500,750,1000]
 
 risk_results = []
 inertias = []
@@ -56,18 +47,8 @@ inertias = []
 for clusters in clustersList:
     kmeans_cancer = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X)
     inertias.append(kmeans_cancer.inertia_)
-    risk_results.append({clusters:kmeans_cancer.inertia_})
+    risk_results.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_})
     
-    # Plot the UMAP-transformed data colored by cluster assignment
-    plt.figure(figsize=(6, 5))
-    plt.scatter(X_2d[:, 0], X_2d[:, 1], c=kmeans_cancer.labels_, cmap='viridis', s=50)
-    plt.title(f'KMeans with {clusters} Clusters')
-    plt.xlabel('PCA Component 1')
-    plt.ylabel('PCA Component 2')
-    plt.colorbar(label='Cluster')
-    plt.tight_layout()
-    plt.show()
-
 risk_results_df = pd.DataFrame(risk_results)
 #stage_results_df = pd.DataFrame(stage_results)
 print(risk_results_df)

@@ -57,7 +57,7 @@ inertias = []
 for clusters in clustersList:
     kmeans_cancer = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_rp)
     inertias.append(kmeans_cancer.inertia_)
-    risk_results_kmeans.append({clusters:kmeans_cancer.inertia_})
+    risk_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_})
 
 risk_results_kmeans_df = pd.DataFrame(risk_results_kmeans)
 #stage_results_df = pd.DataFrame(stage_results)
