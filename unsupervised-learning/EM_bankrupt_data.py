@@ -45,14 +45,14 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optaics = []
 optbics = []
 
 for r in range(10):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_scaled)
+    gmm = GaussianMixture(n_components=3, random_state=r).fit(X_scaled)
     optaics.append(gmm.aic(X_scaled))
     optbics.append(gmm.bic(X_scaled))
 
@@ -61,11 +61,10 @@ opt_bic_df = pd.DataFrame(optbics)
 print(opt_aic_df)
 print(opt_bic_df)
 
-print('mean aic: ' + np.mean(optaics))
-print('mean bic: ' + np.mean(optbics))
-print('std aic: ' + np.std(optaics))
-print('std bic: ' + np.std(optbics))
-print('rsd aic: ' + np.std(optaics)/np.mean(optaics))
-print('rsd bic: ' + np.std(optbics)/np.mean(optbics))
+print('mean aic: ' + str(np.mean(optaics)))
+print('mean bic: ' + str(np.mean(optbics)))
+print('std aic: ' + str(np.std(optaics)))
+print('std bic: ' + str(np.std(optbics)))
+print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
+print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-'''
