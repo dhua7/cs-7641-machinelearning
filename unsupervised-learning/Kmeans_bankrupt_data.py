@@ -2,7 +2,7 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
-import umap
+import numpy as np
 #insert data from cancer data set
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
 
@@ -13,13 +13,10 @@ print(X.head())
 scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
-# Use UMAP to reduce to 2D for visualization
-reducer = umap.UMAP(n_components=2, random_state=42)
-X_2d = reducer.fit_transform(X_scaled)
 
 
 bankrupt_results = []
-clustersList = [2,10,25,50,100,250,500]
+clustersList = [2,10,25,50,100,150,250,500]
 inertias = []
 
 for clusters in clustersList:
@@ -27,15 +24,6 @@ for clusters in clustersList:
     inertias.append(kmeans_bankrupt.inertia_)
     bankrupt_results.append({'n_clusters': clusters, 'inertia': kmeans_bankrupt.inertia_})
     
-    # Plot the UMAP-transformed data colored by cluster assignment
-    plt.figure(figsize=(6, 5))
-    plt.scatter(X_2d[:, 0], X_2d[:, 1], c=kmeans_bankrupt.labels_, cmap='viridis', s=50)
-    plt.title(f'UMAP + KMeans with {clusters} Clusters')
-    plt.xlabel('UMAP Dimension 1')
-    plt.ylabel('UMAP Dimension 2')
-    plt.colorbar(label='Cluster')
-    plt.tight_layout()
-    plt.show()
 
 bankrupt_results_df = pd.DataFrame(bankrupt_results)
 #stage_results_df = pd.DataFrame(stage_results)
@@ -50,3 +38,15 @@ plt.ylabel('Total Within-Cluster SS (Inertia)')
 plt.grid(True)
 plt.tight_layout()
 plt.show()
+
+
+optInertias = []
+for r in range(20):  # try multiple seeds
+    # KMeans
+    kmeans = KMeans(n_clusters=100, random_state=r, n_init='auto').fit(X_scaled)
+    optInertias.append(kmeans.inertia_)
+
+opt_df = pd.DataFrame(optInertias)
+print(opt_df)
+
+print(np.std(optInertias))

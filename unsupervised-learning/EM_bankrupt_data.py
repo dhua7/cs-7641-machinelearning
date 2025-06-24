@@ -43,3 +43,24 @@ plt.legend()
 plt.grid(True)
 plt.tight_layout()
 plt.show()
+
+'''
+optaics = []
+optbics = []
+
+for r in range(20):  # try multiple seeds
+
+    # GMM
+    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_scaled)
+    aics.append(gmm.aic(X_scaled))
+    bics.append(gmm.bic(X_scaled))
+
+opt_aic_df = pd.DataFrame(optaics)
+opt_bic_df = pd.DataFrame(optbics)
+print(opt_aic_df)
+print(opt_bic_df)
+
+print(np.std(optaics))
+print(np.std(optbics))
+    
+'''

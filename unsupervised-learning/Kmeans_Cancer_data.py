@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import cross_validate
 import umap
 from sklearn.decomposition import PCA
+import numpy as np
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -39,18 +40,17 @@ print(X.head())
 X.columns = X.columns.astype(str)
 
 
-clustersList = [2,5,10,25,50,100,200,500,750,1000]
+clustersList = [2,5,10,25,50,100,150,200,500,750]
 
 risk_results = []
 inertias = []
 
 for clusters in clustersList:
-    kmeans_cancer = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X)
+    kmeans_cancer = KMeans(n_clusters=clusters, random_state=23, n_init='auto').fit(X)
     inertias.append(kmeans_cancer.inertia_)
     risk_results.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_})
     
 risk_results_df = pd.DataFrame(risk_results)
-#stage_results_df = pd.DataFrame(stage_results)
 print(risk_results_df)
 
 #plot elbow curve
@@ -62,3 +62,14 @@ plt.ylabel('Total Within-Cluster SS (Inertia)')
 plt.grid(True)
 plt.tight_layout()
 plt.show()
+
+optInertias = []
+for r in range(20):  # try multiple seeds
+    # KMeans
+    kmeans = KMeans(n_clusters=150, random_state=r, n_init='auto').fit(X)
+    optInertias.append(kmeans.inertia_)
+
+opt_df = pd.DataFrame(optInertias)
+print(opt_df)
+
+print(np.std(optInertias))

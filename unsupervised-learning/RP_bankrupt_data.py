@@ -48,6 +48,18 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
+'''
+optInertias = []
+for r in range(20):  # try multiple seeds
+    # KMeans
+    kmeans = KMeans(n_clusters=100, random_state=r, n_init='auto').fit(X_scaled_rp)
+    optInertias.append(kmeans.inertia_)
+
+opt_df = pd.DataFrame(optInertias)
+print(opt_df)
+
+print(np.std(optInertias))
+'''
 
 ############################################################################################### EM ##################################################################################################
 bankrupt_results_EM = []
@@ -80,4 +92,24 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
+'''
+optaics = []
+optbics = []
+
+for r in range(20):  # try multiple seeds
+
+    # GMM
+    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_scaled_rp)
+    aics.append(gmm.aic(X_scaled_rp))
+    bics.append(gmm.bic(X_scaled_rp))
+
+opt_aic_df = pd.DataFrame(optaics)
+opt_bic_df = pd.DataFrame(optbics)
+print(opt_aic_df)
+print(opt_bic_df)
+
+print(np.std(optaics))
+print(np.std(optbics))
+    
+'''
 
