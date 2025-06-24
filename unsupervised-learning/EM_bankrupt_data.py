@@ -61,9 +61,11 @@ opt_bic_df = pd.DataFrame(optbics)
 print(opt_aic_df)
 print(opt_bic_df)
 
-print(np.std(optaics))
-print(np.std(optbics))
-print(np.std(optaics)/np.mean(optaics))
-print(np.std(optbics)/np.mean(optbics))
+print('mean aic: ' + np.mean(optaics))
+print('mean bic: ' + np.mean(optbics))
+print('std aic: ' + np.std(optaics))
+print('std bic: ' + np.std(optbics))
+print('rsd aic: ' + np.std(optaics)/np.mean(optaics))
+print('rsd bic: ' + np.std(optbics)/np.mean(optbics))
     
 '''

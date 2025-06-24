@@ -49,5 +49,6 @@ for r in range(10):  # try multiple seeds
 opt_df = pd.DataFrame(optInertias)
 print(opt_df)
 
-print(np.std(optInertias))
-print(np.std(optInertias)/np.mean(optInertias))
+print('mean: ' + np.mean(optInertias))
+print('std: ' + np.std(optInertias))
+print('rsd: ' + np.std(optInertias)/np.mean(optInertias))
