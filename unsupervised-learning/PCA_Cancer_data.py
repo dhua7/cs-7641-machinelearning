@@ -9,8 +9,14 @@ from sklearn.model_selection import train_test_split
 from sklearn.model_selection import cross_validate
 from sklearn.neural_network import MLPClassifier
 
+
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
+
+#add column of risk for binary classification 1:high severity 0:low severity
+cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
+
+Y_CancerSurvival = cancerData['risk']
 
 '''
 #encode categorical data
@@ -35,7 +41,9 @@ scale = StandardScaler()
 cancerData_num_scaled = scale.fit_transform(cancerData_num)
 
 X = pd.concat([pd.DataFrame(cancerData_num_scaled, columns=cancerData_num.columns).reset_index(drop=True),cancerData_cat_encoded_df.reset_index(drop=True)], axis=1)
-#X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
+
+
+X = X.drop(columns = ['risk'])
 print(X.head())
 
 X.columns = X.columns.astype(str)
@@ -52,7 +60,7 @@ pca_table = pd.DataFrame({
     'Cumulative Explained Variance': cumulative_var
 })
 
-print(pca_table.head(10))  
+print(pca_table.head(15))  
 
 # Plot explained variance
 plt.figure(figsize=(8, 5))
@@ -64,6 +72,7 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
+pca = PCA(n_components=15)
 X_pca = pca.fit_transform(X)
 print(X_pca.shape)
 print(X_pca[:5])  # Show first 5 rows
@@ -95,7 +104,7 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optInertias = []
 for r in range(20):  # try multiple seeds
     # KMeans
@@ -109,11 +118,11 @@ print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
 
-'''
+
 
 ############################################################################################### EM ##################################################################################################
 risk_results_EM = []
-componentsList = [2,3,4,5]
+componentsList = [2,10,25,50,100]
 
 aics = []
 bics = []
@@ -142,14 +151,14 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optaics = []
 optbics = []
 
 for r in range(20):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_pca)
+    gmm = GaussianMixture(n_components=100, random_state=r).fit(X_pca)
     optaics.append(gmm.aic(X_pca))
     optbics.append(gmm.bic(X_pca))
 
@@ -165,11 +174,10 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-'''
-############################################################################################### NN ################################################################################################## 
-X_NN = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
 
-Y_CancerSurvival = cancerData['risk']
+############################################################################################### NN ################################################################################################## 
+
+X_NN = X.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score'])
 
 X_NN_pca = pca.fit_transform(X_NN)
 

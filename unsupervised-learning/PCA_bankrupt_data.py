@@ -29,7 +29,7 @@ pca_table = pd.DataFrame({
     'Cumulative Explained Variance': cumulative_var
 })
 
-print(pca_table.head(60))  
+print(pca_table.head(50))  
 
 # Plot explained variance
 plt.figure(figsize=(8, 5))
@@ -41,6 +41,7 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
+pca = PCA(n_components=35)
 X_pca = pca.fit_transform(X_scaled)
 print(X_pca.shape)
 print(X_pca[:5])  # Show first 5 rows
@@ -72,7 +73,7 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optInertias = []
 for r in range(20):  # try multiple seeds
     # KMeans
@@ -86,12 +87,12 @@ print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
 
-'''
+
 
 
 ############################################################################################### EM ##################################################################################################
 bankrupt_results_EM = []
-componentsList = [2,3,4,5]
+componentsList = [2,3,5,10,15,25,50]
 
 aics = []
 bics = []
@@ -120,14 +121,14 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optaics = []
 optbics = []
 
 for r in range(20):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_pca)
+    gmm = GaussianMixture(n_components=25, random_state=r).fit(X_pca)
     optaics.append(gmm.aic(X_pca))
     optbics.append(gmm.bic(X_pca))
 
@@ -143,4 +144,4 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
 
-'''
+

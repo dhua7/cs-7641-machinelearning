@@ -144,6 +144,9 @@ print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
 '''
 ############################################################################################### NN ################################################################################################## 
+#add column of risk for binary classification 1:high severity 0:low severity
+cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
+
 X_NN = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
 
 Y_CancerSurvival = cancerData['risk']

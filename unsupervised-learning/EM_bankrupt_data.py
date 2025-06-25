@@ -16,7 +16,7 @@ scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
 bankrupt_results = []
-componentsList = [2,3,4,5]
+componentsList = [2,3,5,10,15]
 
 aics = []
 bics = []
@@ -52,7 +52,7 @@ optbics = []
 for r in range(10):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=3, random_state=r).fit(X_scaled)
+    gmm = GaussianMixture(n_components=10, random_state=r).fit(X_scaled)
     optaics.append(gmm.aic(X_scaled))
     optbics.append(gmm.bic(X_scaled))
 
