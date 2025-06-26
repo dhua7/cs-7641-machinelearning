@@ -12,6 +12,11 @@ from sklearn.neural_network import MLPClassifier
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
 
+#add column of risk for binary classification 1:high severity 0:low severity
+cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
+
+Y_CancerSurvival = cancerData['risk']
+
 '''
 #encode categorical data
 encoded = {}
@@ -157,18 +162,12 @@ print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
 
 ############################################################################################### NN ################################################################################################## 
 
-'''
-#add column of risk for binary classification 1:high severity 0:low severity
-cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
+X_NN = X.drop(columns = ['Target_Severity_Score'])
 
-X_NN = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score','risk'])
-
-Y_CancerSurvival = cancerData['risk']
-
-X_NN_ica = ica.fit_transform(X_NN)
+X_NN_pca = pca.fit_transform(X_NN)
 
 #Split data
-X_train, X_Test, y_risk_train, y_risk_test = train_test_split(X_NN_ica,Y_CancerSurvival,test_size=0.3,random_state=38)
+X_train, X_Test, y_risk_train, y_risk_test = train_test_split(X_NN_pca,Y_CancerSurvival,test_size=0.3,random_state=38)
 #_, _, y_stage_train, y_stage_test = train_test_split(X,Y_CancerStage,test_size=0.2,random_state=38)
 
 #test with multiple neighbors
@@ -227,4 +226,3 @@ plt.ylabel("Accuracy")
 plt.legend()
 plt.grid(True)
 plt.show()
-'''
