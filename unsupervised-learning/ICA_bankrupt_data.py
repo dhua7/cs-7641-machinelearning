@@ -15,7 +15,7 @@ scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
 # ICA: choose number of components (≤ number of features)
-n_components = min(X_scaled.shape[1], 50)  
+n_components = min(X_scaled.shape[1], 5)  
 ica = FastICA(n_components=n_components, random_state=38, max_iter=1000)
 X_scaled_ica = ica.fit_transform(X_scaled)
 
@@ -23,6 +23,7 @@ X_scaled_ica = ica.fit_transform(X_scaled)
 X_scaled_ica_df = pd.DataFrame(X_scaled_ica, columns=[f'IC{i+1}' for i in range(X_scaled_ica.shape[1])])
 print(X_scaled_ica_df.head())
 
+'''
 # Plot variance (technically, ICA doesn’t rank components by variance like PCA)
 plt.figure(figsize=(8, 5))
 plt.plot(np.var(X_scaled_ica, axis=0), marker='o')
@@ -32,7 +33,7 @@ plt.title('Variance of Independent Components (ICA)')
 plt.grid(True)
 plt.tight_layout()
 plt.show()
-
+'''
 ############################################################################################### Kmeans ##############################################################################################
 bankrupt_results_kmeans = []
 clustersList = [2,10,25,50,100,250,500]
@@ -57,11 +58,11 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optInertias = []
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
     # KMeans
-    kmeans = KMeans(n_clusters=100, random_state=r, n_init='auto').fit(X_scaled_ica)
+    kmeans = KMeans(n_clusters=75, random_state=r, n_init='auto').fit(X_scaled_ica)
     optInertias.append(kmeans.inertia_)
 
 opt_df = pd.DataFrame(optInertias)
@@ -71,11 +72,11 @@ print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
 
-'''
+
 
 ############################################################################################### EM ##################################################################################################
 bankrupt_results_EM = []
-componentsList = [2,3,4,5]
+componentsList = [2,5,10,15,25,35]
 
 aics = []
 bics = []
@@ -105,14 +106,14 @@ plt.tight_layout()
 plt.show()
 
 
-'''
+
 optaics = []
 optbics = []
 
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_scaled_ica)
+    gmm = GaussianMixture(n_components=25, random_state=r).fit(X_scaled_ica)
     optaics.append(gmm.aic(X_scaled_ica))
     optbics.append(gmm.bic(X_scaled_ica))
 
@@ -127,4 +128,3 @@ print('std aic: ' + str(np.std(optaics)))
 print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
-'''

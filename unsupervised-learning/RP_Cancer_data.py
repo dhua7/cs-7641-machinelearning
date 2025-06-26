@@ -72,12 +72,12 @@ plt.ylabel('Total Within-Cluster SS (Inertia)')
 plt.grid(True)
 plt.tight_layout()
 plt.show()
-'''
+
 
 optInertias = []
 for r in range(20):  # try multiple seeds
     # KMeans
-    kmeans = KMeans(n_clusters=150, random_state=r, n_init='auto').fit(X_rp)
+    kmeans = KMeans(n_clusters=75, random_state=r, n_init='auto').fit(X_rp)
     optInertias.append(kmeans.inertia_)
 
 opt_df = pd.DataFrame(optInertias)
@@ -87,10 +87,10 @@ print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
 
-'''
+
 ############################################################################################### EM ##################################################################################################
 risk_results_EM = []
-componentsList = [2,3,4,5]
+componentsList = [2,10,25,50,100]
 
 aics = []
 bics = []
@@ -119,14 +119,14 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optaics = []
 optbics = []
 
 for r in range(20):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_rp)
+    gmm = GaussianMixture(n_components=25, random_state=r).fit(X_rp)
     optaics.append(gmm.aic(X_rp))
     optbics.append(gmm.bic(X_rp))
 
@@ -142,8 +142,9 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-'''
+
 ############################################################################################### NN ################################################################################################## 
+'''
 #add column of risk for binary classification 1:high severity 0:low severity
 cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
 
@@ -213,3 +214,4 @@ plt.ylabel("Accuracy")
 plt.legend()
 plt.grid(True)
 plt.show()
+'''

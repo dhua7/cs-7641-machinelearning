@@ -72,7 +72,7 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-pca = PCA(n_components=15)
+pca = PCA(n_components=5)
 X_pca = pca.fit_transform(X)
 print(X_pca.shape)
 print(X_pca[:5])  # Show first 5 rows
@@ -80,6 +80,7 @@ X_pca_df = pd.DataFrame(X_pca, columns=[f'PC{i+1}' for i in range(X_pca.shape[1]
 print(X_pca_df.head())
 
 ############################################################################################### Kmeans ##############################################################################################
+'''
 risk_results_kmeans = []
 clustersList = [2,5,10,25,50,100,200,500,750,1000]
 inertias = []
@@ -108,7 +109,7 @@ plt.show()
 optInertias = []
 for r in range(20):  # try multiple seeds
     # KMeans
-    kmeans = KMeans(n_clusters=150, random_state=r, n_init='auto').fit(X)
+    kmeans = KMeans(n_clusters=150, random_state=r, n_init='auto').fit(X_pca)
     optInertias.append(kmeans.inertia_)
 
 opt_df = pd.DataFrame(optInertias)
@@ -118,9 +119,10 @@ print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
 
-
+'''
 
 ############################################################################################### EM ##################################################################################################
+'''
 risk_results_EM = []
 componentsList = [2,10,25,50,100]
 
@@ -155,7 +157,7 @@ plt.show()
 optaics = []
 optbics = []
 
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
 
     # GMM
     gmm = GaussianMixture(n_components=100, random_state=r).fit(X_pca)
@@ -174,10 +176,10 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-
+'''
 ############################################################################################### NN ################################################################################################## 
 
-X_NN = X.drop(columns = ['Patient_ID','Cancer_Type','Target_Severity_Score'])
+X_NN = X.drop(columns = ['Target_Severity_Score'])
 
 X_NN_pca = pca.fit_transform(X_NN)
 

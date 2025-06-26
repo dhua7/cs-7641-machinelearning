@@ -48,6 +48,7 @@ X_ica = ica.fit_transform(X)
 X_ica_df = pd.DataFrame(X_ica, columns=[f'IC{i+1}' for i in range(X_ica.shape[1])])
 print(X_ica_df.head())
 
+'''
 # Plot variance (technically, ICA doesn’t rank components by variance like PCA)
 plt.figure(figsize=(8, 5))
 plt.plot(np.var(X_ica, axis=0), marker='o')
@@ -57,7 +58,7 @@ plt.title('Variance of Independent Components (ICA)')
 plt.grid(True)
 plt.tight_layout()
 plt.show()
-
+'''
 
 ############################################################################################### Kmeans ##############################################################################################
 risk_results_kmeans = []
@@ -83,11 +84,11 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optInertias = []
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
     # KMeans
-    kmeans = KMeans(n_clusters=150, random_state=r, n_init='auto').fit(X_ica)
+    kmeans = KMeans(n_clusters=25, random_state=r, n_init='auto').fit(X_ica)
     optInertias.append(kmeans.inertia_)
 
 opt_df = pd.DataFrame(optInertias)
@@ -97,10 +98,10 @@ print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
 
-'''
+
 ############################################################################################### EM ##################################################################################################
 risk_results_EM = []
-componentsList = [2,3,4,5]
+componentsList = [2,10,25,50,100]
 
 aics = []
 bics = []
@@ -129,14 +130,14 @@ plt.grid(True)
 plt.tight_layout()
 plt.show()
 
-'''
+
 optaics = []
 optbics = []
 
-for r in range(20):  # try multiple seeds
+for r in range(10):  # try multiple seeds
 
     # GMM
-    gmm = GaussianMixture(n_components=gmm_optimal, random_state=r).fit(X_ica)
+    gmm = GaussianMixture(n_components=75, random_state=r).fit(X_ica)
     optaics.append(gmm.aic(X_ica))
     optbics.append(gmm.bic(X_ica))
 
@@ -152,9 +153,11 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-'''
+
 
 ############################################################################################### NN ################################################################################################## 
+
+'''
 #add column of risk for binary classification 1:high severity 0:low severity
 cancerData['risk'] = cancerData['Target_Severity_Score'].apply(lambda x: 1 if x > 4.5 else 0)
 
@@ -224,3 +227,4 @@ plt.ylabel("Accuracy")
 plt.legend()
 plt.grid(True)
 plt.show()
+'''
