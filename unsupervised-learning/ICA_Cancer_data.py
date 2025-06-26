@@ -41,6 +41,7 @@ cancerData_num_scaled = scale.fit_transform(cancerData_num)
 
 X = pd.concat([pd.DataFrame(cancerData_num_scaled, columns=cancerData_num.columns).reset_index(drop=True),cancerData_cat_encoded_df.reset_index(drop=True)], axis=1)
 #X = cancerData.drop(columns = ['Patient_ID','Cancer_Type','Cancer_Stage'])
+X = X.drop(columns = ['risk'])
 print(X.head())
 
 X.columns = X.columns.astype(str)
