@@ -66,6 +66,7 @@ plt.show()
 '''
 
 ############################################################################################### Kmeans ##############################################################################################
+'''
 risk_results_kmeans = []
 clustersList = [2,10,25,50,100,250,500]
 inertias = []
@@ -102,9 +103,10 @@ print(opt_df)
 print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
-
+'''
 
 ############################################################################################### EM ##################################################################################################
+'''
 risk_results_EM = []
 componentsList = [2,10,25,50,100]
 
@@ -158,16 +160,16 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-
+'''
 
 ############################################################################################### NN ################################################################################################## 
 
 X_NN = X.drop(columns = ['Target_Severity_Score'])
 
-X_NN_pca = pca.fit_transform(X_NN)
+X_NN_ica = ica.fit_transform(X_NN)
 
 #Split data
-X_train, X_Test, y_risk_train, y_risk_test = train_test_split(X_NN_pca,Y_CancerSurvival,test_size=0.3,random_state=38)
+X_train, X_Test, y_risk_train, y_risk_test = train_test_split(X_NN_ica,Y_CancerSurvival,test_size=0.3,random_state=38)
 #_, _, y_stage_train, y_stage_test = train_test_split(X,Y_CancerStage,test_size=0.2,random_state=38)
 
 #test with multiple neighbors
