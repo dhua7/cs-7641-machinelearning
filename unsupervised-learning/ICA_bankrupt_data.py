@@ -15,7 +15,7 @@ scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
 # ICA: choose number of components (≤ number of features)
-n_components = min(X_scaled.shape[1], 5)  
+n_components = min(X_scaled.shape[1], 50)  
 ica = FastICA(n_components=n_components, random_state=38, max_iter=1000)
 X_scaled_ica = ica.fit_transform(X_scaled)
 

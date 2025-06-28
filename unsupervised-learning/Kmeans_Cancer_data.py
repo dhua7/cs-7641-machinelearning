@@ -56,7 +56,7 @@ print(risk_results_df)
 #plot elbow curve
 plt.figure(figsize=(6, 4))
 plt.plot(clustersList, inertias, marker='o')
-plt.title('Elbow Method: Inertia vs. Cluster Count')
+plt.title('Elbow Plot: Inertia vs. Cluster Count')
 plt.xlabel('Number of Clusters')
 plt.ylabel('Total Within-Cluster SS (Inertia)')
 plt.grid(True)

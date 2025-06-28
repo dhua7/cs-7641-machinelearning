@@ -46,7 +46,7 @@ print(X.head())
 
 X.columns = X.columns.astype(str)
 
-rp = random_projection.GaussianRandomProjection(n_components=25)
+rp = random_projection.GaussianRandomProjection(n_components=5)
 
 X_rp = rp.fit_transform(X)
 
@@ -56,7 +56,7 @@ X_rp_df = pd.DataFrame(X_rp, columns=[f'RP{i+1}' for i in range(X_rp.shape[1])])
 print(X_rp_df.head())
 
 ############################################################################################### Kmeans ##############################################################################################
-'''
+
 risk_results_kmeans = []
 clustersList = [2,10,25,50,100,250,500]
 inertias = []
@@ -93,10 +93,10 @@ print(opt_df)
 print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
-'''
+
 
 ############################################################################################### EM ##################################################################################################
-'''
+
 risk_results_EM = []
 componentsList = [2,10,25,50,100]
 
@@ -149,7 +149,7 @@ print('std aic: ' + str(np.std(optaics)))
 print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
-'''    
+  
 
 ############################################################################################### NN ################################################################################################## 
 X_NN = X.drop(columns = ['Target_Severity_Score'])
@@ -174,7 +174,7 @@ hidden_layers = [(2,), (5,),(7,), (10,),(15,),(25,), (50,)]
 
 for activation in activations:
     for layers in hidden_layers:
-        nn_risk = MLPClassifier(solver='adam',hidden_layer_sizes=layers,activation=activation,max_iter=500,random_state=38)
+        nn_risk = MLPClassifier(solver='adam',hidden_layer_sizes=layers,activation=activation,max_iter=750,random_state=38)
         #nn_risk.fit(X_train_scaled,y_risk_train)
         #y_risk_pred = nn_risk.predict(X_Test_scaled)
         #risk_report = classification_report(y_risk_test,y_risk_pred,output_dict=True)
@@ -216,3 +216,4 @@ plt.ylabel("Accuracy")
 plt.legend()
 plt.grid(True)
 plt.show()
+

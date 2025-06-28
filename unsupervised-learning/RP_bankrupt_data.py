@@ -15,7 +15,7 @@ scale = StandardScaler()
 X_scaled = scale.fit_transform(X)
 
 
-rp = random_projection.GaussianRandomProjection(n_components=25)
+rp = random_projection.GaussianRandomProjection(n_components=5)
 
 X_scaled_rp = rp.fit_transform(X_scaled)
 

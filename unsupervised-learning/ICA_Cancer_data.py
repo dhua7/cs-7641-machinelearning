@@ -46,7 +46,7 @@ print(X.head())
 
 X.columns = X.columns.astype(str)
 # ICA: choose number of components (≤ number of features)
-n_components = min(X.shape[1], 25)  
+n_components = min(X.shape[1], 5)  
 ica = FastICA(n_components=n_components, random_state=38, max_iter=1000)
 X_ica = ica.fit_transform(X)
 
@@ -67,7 +67,7 @@ plt.show()
 '''
 
 ############################################################################################### Kmeans ##############################################################################################
-'''
+
 risk_results_kmeans = []
 clustersList = [2,10,25,50,100,250,500]
 inertias = []
@@ -104,10 +104,10 @@ print(opt_df)
 print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
-'''
+
 
 ############################################################################################### EM ##################################################################################################
-'''
+
 risk_results_EM = []
 componentsList = [2,10,25,50,100]
 
@@ -161,7 +161,7 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
     
-'''
+
 
 ############################################################################################### NN ################################################################################################## 
 

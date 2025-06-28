@@ -29,7 +29,7 @@ pca_table = pd.DataFrame({
     'Cumulative Explained Variance': cumulative_var
 })
 
-print(pca_table.head(50))  
+print(pca_table.head(10))  
 
 # Plot explained variance
 plt.figure(figsize=(8, 5))

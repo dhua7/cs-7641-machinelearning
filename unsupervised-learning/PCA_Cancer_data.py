@@ -60,7 +60,7 @@ pca_table = pd.DataFrame({
     'Cumulative Explained Variance': cumulative_var
 })
 
-print(pca_table.head(15))  
+print(pca_table.head(10))  
 
 # Plot explained variance
 plt.figure(figsize=(8, 5))
@@ -78,6 +78,7 @@ print(X_pca.shape)
 print(X_pca[:5])  # Show first 5 rows
 X_pca_df = pd.DataFrame(X_pca, columns=[f'PC{i+1}' for i in range(X_pca.shape[1])])
 print(X_pca_df.head())
+
 
 ############################################################################################### Kmeans ##############################################################################################
 '''
