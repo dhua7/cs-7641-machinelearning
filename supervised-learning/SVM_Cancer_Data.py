@@ -5,6 +5,7 @@ from sklearn.svm import SVC
 from sklearn.metrics import classification_report
 import matplotlib.pyplot as plt
 from sklearn.model_selection import cross_validate
+from sklearn.utils import shuffle
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -46,15 +47,42 @@ risk_results = []
 #loop through SVM parameters
 #kernels = ['linear','poly','rbf']
 kernels = ['linear','poly']
-cVals = [0.1,1,10,100,1000,10000,100000]
-#cVals = [100000]
+# Learning Curve: Varying Training Sizes
+train_sizes = [0.1, 0.3, 0.5, 0.7]
+#cVals = [0.1,1,10,100,1000,10000,100000]
+C = 10000
 for kernel in kernels:
-    for C in cVals:
+    #for C in cVals:
+    for size in train_sizes:
+        X_train_subset, y_train_subset = shuffle(X_train_scaled, y_risk_train, random_state=38)
+        subset_len = int(size * len(X_train_scaled))
+
+        X_sub = X_train_subset[:subset_len]
+        y_sub = y_train_subset[:subset_len]
         svm = SVC(kernel=kernel,C=C,gamma = 'scale')
         #svm.fit(X_train_scaled,y_risk_train)
         #y_risk_pred = svm.predict(X_Test_scaled)
         #risk_report = classification_report(y_risk_test, y_risk_pred,output_dict=True)
+        scores = cross_validate(svm,
+                            X_sub,
+                            y_sub,
+                            cv=5,
+                            scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
+                            return_train_score=True
+                            )
+        risk_results.append({'Kernel':kernel,
+                         'trainSize': size,
+                         'precisionTest': scores['test_precision_macro'].mean(),
+                         'recallTest': scores['test_recall_macro'].mean(),
+                         'f1Test': scores['test_f1_macro'].mean(),
+                         'accuracyTest': scores['test_accuracy'].mean(),
+                         'precisionTrain': scores['train_precision_macro'].mean(),
+                         'recallTrain': scores['train_recall_macro'].mean(),
+                         'f1Train': scores['train_f1_macro'].mean(),
+                         'accuracyTrain': scores['train_accuracy'].mean()})
 
+
+        '''
         #Cross Validation
         scores = cross_validate(svm,
                                 X_train_scaled,
@@ -63,7 +91,7 @@ for kernel in kernels:
                                 scoring = ['precision_macro','recall_macro','f1_macro','accuracy'],
                                 return_train_score=True
                                 )
-        '''
+        
         risk_results.append({'Kernel':kernel,
                             'C':C,
                             'precision':risk_report['macro avg']['precision'],
@@ -73,7 +101,7 @@ for kernel in kernels:
                             'recall_weighted':risk_report['weighted avg']['recall'],
                             'f1_weighted':risk_report['weighted avg']['f1-score'],
                             'accuracy':risk_report['accuracy']})
-        '''
+        
         risk_results.append({'Kernel':kernel,
                             'C':C,
                             'precisionTest': scores['test_precision_macro'].mean(),
@@ -84,7 +112,7 @@ for kernel in kernels:
                             'recallTrain': scores['train_recall_macro'].mean(),
                             'f1Train': scores['train_f1_macro'].mean(),
                             'accuracyTrain': scores['train_accuracy'].mean()})
-        
+        '''
 risk_results_df = pd.DataFrame(risk_results)
 #stage_results_df = pd.DataFrame(stage_results)
 print(risk_results_df)
@@ -93,14 +121,14 @@ print(risk_results_df)
 plt.figure(figsize=(10, 5))
 for kernel in kernels:
     subset = risk_results_df[risk_results_df['Kernel'] == kernel]
-    x_vals = subset['C']
+    x_vals = subset['trainSize']
     
     plt.plot(x_vals, subset['accuracyTrain'], linestyle='--', marker='o', label=f'{kernel} - train')
     plt.plot(x_vals, subset['accuracyTest'], linestyle='-', marker='s', label=f'{kernel} - test')
 
-plt.xlabel("C value")
+plt.xlabel("Training Set Size")
 plt.ylabel("Accuracy")
-plt.title("Cancer Data: SVM Accuracy by Kernel & C")
+plt.title("Cancer Data: SVM Accuracy by Kernel & Training Set Size")
 plt.legend()
 plt.grid(True)
 plt.show()
