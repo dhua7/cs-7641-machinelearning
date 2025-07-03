@@ -103,12 +103,12 @@ for activation in activations:
     #x_vals = [h[0] for h in subset['hiddenLayer']]
     x_vals = subset['trainSize']
     
-    plt.plot(x_vals, subset['accuracyTrain'], linestyle='--', marker='o', label=f'{activation} - train')
-    plt.plot(x_vals, subset['accuracyTest'], linestyle='-', marker='s', label=f'{activation} - test')
+    plt.plot(x_vals, subset['f1Train'], linestyle='--', marker='o', label=f'{activation} - train')
+    plt.plot(x_vals, subset['f1Test'], linestyle='-', marker='s', label=f'{activation} - test')
 
-plt.title("Bankruptcy Data: NN Accuracy by Training Set Size")
+plt.title("Bankruptcy Data: NN f1_macro by Training Set Size")
 plt.xlabel("Training Set Size")
-plt.ylabel("Accuracy")
+plt.ylabel("f1_macro")
 plt.legend()
 plt.grid(True)
 plt.show()
