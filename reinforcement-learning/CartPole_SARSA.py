@@ -46,6 +46,7 @@ for i, setting in enumerate(bin_settings):
         0.5
     )
 
+
     # Evaluate learned policy
     test_scores_discretized = TestEnv.test_env(env=base_env_discretized, n_iters=100, render=False, pi=pi_discretized, user_input=False)
     avg_score_discretized = np.mean(test_scores_discretized)
@@ -69,6 +70,20 @@ for i, setting in enumerate(bin_settings):
     plt.tight_layout()
     plt.show()
 
+    state_spaces = [result['state_space'] for result in sarsa_results_discretized]
+
+    avg_rewards = [result['avg_score'] for result in sarsa_results_discretized]
+
+plt.figure(figsize=(6, 4))
+plt.plot(state_spaces, avg_rewards, marker='o')
+plt.title("State Space Size vs. Average Reward")
+plt.xlabel("Number of Discrete States")
+plt.ylabel("Average Reward")
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+    
 # Show best setting
 best = max(sarsa_results_discretized, key=lambda r: r['avg_score'])
 print(f"\n Best SARSA setting: {best['setting']} | Avg Reward: {best['avg_score']:.2f} | State Space: {best['state_space']}")

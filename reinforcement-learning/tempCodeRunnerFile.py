@@ -1,1 +1,8 @@
-threshold_bins=0.5
+    plt.figure(figsize=(6, 4))
+    plt.plot(state_spaces, avg_rewards, marker='o')
+    plt.title("State Space Size vs. Average Reward")
+    plt.xlabel("Number of Discrete States")
+    plt.ylabel("Average Reward")
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
