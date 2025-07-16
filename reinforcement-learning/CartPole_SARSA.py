@@ -8,6 +8,7 @@ import numpy as np
 import time
 import matplotlib.pyplot as plt
 
+
 bin_settings = [
     (4, 4, 6, 0.1, 0.3),
     (6, 6, 8, 0.1, 0.3),
@@ -18,7 +19,7 @@ sarsa_results_discretized = []
 
 for i, setting in enumerate(bin_settings):
 
-    print(f"\n[Setting {i+1}] Testing bins: pos={setting[0]}, vel={setting[1]}, ang_vel={setting[2]}, angle_res={setting[3:]}")
+    print(f"\n[ Testing bins: pos={setting[0]}, vel={setting[1]}, ang_vel={setting[2]}, angle_res={setting[3:]}")
 
     base_env = gym.make('CartPole-v1', render_mode=None)
     pos_bins, vel_bins, ang_vel_bins, angle_inner_res, angular_outer_res = setting
@@ -26,7 +27,7 @@ for i, setting in enumerate(bin_settings):
                             position_bins=pos_bins,
                             velocity_bins=vel_bins,
                             angular_velocity_bins=ang_vel_bins,
-                            threshold_bins=0.5,
+                            threshold_bins=0.05,
                             angular_center_resolution=angle_inner_res,
                             angular_outer_resolution=angular_outer_res)
     

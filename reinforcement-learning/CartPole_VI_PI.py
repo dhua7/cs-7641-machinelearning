@@ -55,9 +55,9 @@ print(f"VI (CartPole) runtime: {runtime_vi:.2f}s")
 
 
 #test policy
-VI_test_scores = TestEnv.test_env(env=cartpole, n_iters=500, render=False, pi=vpi, user_input=False)
+VI_test_scores = TestEnv.test_env(env=cartpole, n_iters=100, render=False, pi=vpi, user_input=False)
 print(np.mean(VI_test_scores))
-vi_visits, vi_rewards = count_state_visits_and_rewards(cartpole, vpi, n_iters=500)
+vi_visits, vi_rewards = count_state_visits_and_rewards(cartpole, vpi, n_iters=100)
 
 # run PI
 start_pi = time.time()
@@ -67,9 +67,9 @@ runtime_pi = end_pi - start_pi
 print(f"PI (CartPole) runtime: {runtime_pi:.2f}s")
 
 #test policy
-PI_test_scores = TestEnv.test_env(env=cartpole, n_iters=500, render=False, pi=ppi, user_input=False)
+PI_test_scores = TestEnv.test_env(env=cartpole, n_iters=100, render=False, pi=ppi, user_input=False)
 print(np.mean(PI_test_scores))
-pi_visits, pi_rewards = count_state_visits_and_rewards(cartpole, ppi, n_iters=500)
+pi_visits, pi_rewards = count_state_visits_and_rewards(cartpole, ppi, n_iters=100)
 
 print(f"VI iterations (CartPole): {len(VI_V_track)}")
 print(f"PI iterations (CartPole): {len(PI_V_track)}")

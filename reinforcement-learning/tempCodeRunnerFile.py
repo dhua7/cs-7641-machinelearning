@@ -1,8 +1,1 @@
-    plt.figure(figsize=(6, 4))
-    plt.plot(state_spaces, avg_rewards, marker='o')
-    plt.title("State Space Size vs. Average Reward")
-    plt.xlabel("Number of Discrete States")
-    plt.ylabel("Average Reward")
-    plt.grid(True)
-    plt.tight_layout()
-    plt.show()
+pos_bins, vel_bins, ang_vel_bins, angle_inner_res, angle_outer_res = bin_setting[0]
