@@ -13,7 +13,7 @@ import pandas as pd
 
 # Define bin settings to test
 bin_setting = [
-    (4, 4, 6, 0.1, 0.3)
+    (6, 6, 8, 0.1, 0.3)
 ]
 
 pos_bins, vel_bins, ang_vel_bins, angle_inner_res, angle_outer_res = bin_setting[0]

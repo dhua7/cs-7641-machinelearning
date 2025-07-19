@@ -28,12 +28,12 @@ for alpha, gamma, epsilon in itertools.product(alphas, gammas, epsilons):
         init_alpha=alpha,
         gamma=gamma,
         init_epsilon=epsilon,
-        n_episodes=10000
+        n_episodes=1000
     )
     train_time = time.time() - start
 
     # evaluate final policy
-    scores = TestEnv.test_env(env=blackjack, n_iters=10000, render=False, pi=pi, user_input=False)
+    scores = TestEnv.test_env(env=blackjack, n_iters=1000, render=False, pi=pi, user_input=False)
     mean_score = np.mean(scores)
 
     records.append({
