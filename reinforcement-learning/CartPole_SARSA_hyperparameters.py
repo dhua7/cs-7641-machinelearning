@@ -42,7 +42,7 @@ for alpha, gamma, epsilon in itertools.product(alphas, gammas, epsilons):
     Q_discretized, V_discretized, pi_discretized, Q_track_discretized, pi_track_discretized, rewards_discretized = rl_discretized.sarsa(init_alpha=alpha,
         gamma=gamma,
         init_epsilon=epsilon,
-        n_episodes=1000)
+        n_episodes=10000)
     
     train_time = time.time() - start
 

@@ -78,9 +78,9 @@ print(f"PI iterations (CartPole): {len(PI_V_track)}")
 plt.figure(figsize=(10, 5))
 plt.plot([np.linalg.norm(V) for V in VI_V_track[:30]], label='Value Iteration')
 plt.plot([np.linalg.norm(V) for V in PI_V_track[:30]], label='Policy Iteration')
-plt.title("Value Function Convergence")
+plt.title("CartPole Value Function Convergence VI/PI")
 plt.xlabel("Iteration")
-plt.ylabel("||V|| (L2 norm)")
+plt.ylabel("||V||")
 plt.legend()
 plt.grid(True)
 plt.show()
@@ -112,3 +112,18 @@ plt.legend()
 plt.grid(True)
 plt.tight_layout()
 plt.show()
+
+print(ppi)
+print(vpi)
+
+num_states = len(cartpole.P)
+
+# Convert both policies to arrays
+vpi_array = np.array([vpi[s] for s in range(num_states)])
+ppi_array = np.array([ppi[s] for s in range(num_states)])
+
+# Compare the two policies
+policy_diff = vpi_array != ppi_array
+num_differences = np.sum(policy_diff)
+
+print(f"Number of states with different actions: {num_differences} / {num_states}")

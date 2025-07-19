@@ -8,6 +8,7 @@ import time
 import matplotlib.pyplot as plt
 import itertools
 import pandas as pd
+import seaborn as sns
 
 base_env = gym.make('Blackjack-v1', render_mode=None)
 blackjack = BlackjackWrapper(base_env)
@@ -22,17 +23,17 @@ epsilons = [0.1, 0.2, 0.3]
 records = []
 for alpha, gamma, epsilon in itertools.product(alphas, gammas, epsilons):
     start = time.time()
-    # run SARSA for a fixed number of episodes (e.g. 5k)
+    # run SARSA for a fixed number of episodes 
     Q, V, pi, Q_track, pi_track, rewards = RL(blackjack).sarsa(
         init_alpha=alpha,
         gamma=gamma,
         init_epsilon=epsilon,
-        n_episodes=1000
+        n_episodes=10000
     )
     train_time = time.time() - start
 
     # evaluate final policy
-    scores = TestEnv.test_env(env=blackjack, n_iters=1000, render=False, pi=pi, user_input=False)
+    scores = TestEnv.test_env(env=blackjack, n_iters=10000, render=False, pi=pi, user_input=False)
     mean_score = np.mean(scores)
 
     records.append({
@@ -70,11 +71,48 @@ plt.tight_layout()
 plt.show()
 
 #test policy
-
-
 plt.plot(rewards)
 plt.title("SARSA Episode Rewards During Training")
 plt.xlabel("Episode")
 plt.ylabel("Reward")
 plt.grid(True)
 plt.show()
+
+# State list
+state_list = [(player, dealer, ace) 
+              for player in range(12, 22)
+              for dealer in range(1, 11)
+              for ace in [True, False]]
+
+
+# Initialize policy heatmap matrices
+policy_usable = np.zeros((10, 10))      # player: 12–21 → 0–9, dealer: 1–10 → 0–9
+policy_no_usable = np.zeros((10, 10))
+
+# Fill matrices
+for s_idx, state in enumerate(state_list):
+    player, dealer, ace = state
+    if player < 12 or player > 21:
+        continue
+    i = player - 12
+    j = dealer - 1
+    if ace:
+        policy_usable[i, j] = pi[s_idx]
+    else:
+        policy_no_usable[i, j] = pi[s_idx]
+
+# Plot heatmaps
+fig, axs = plt.subplots(1, 2, figsize=(14, 6))
+sns.heatmap(policy_usable, ax=axs[0], cmap="YlGnBu", cbar=False, xticklabels=range(1, 11), yticklabels=range(12, 22))
+axs[0].set_title("Policy (Usable Ace)")
+axs[0].set_xlabel("Dealer Showing")
+axs[0].set_ylabel("Player Sum")
+
+sns.heatmap(policy_no_usable, ax=axs[1], cmap="YlGnBu", cbar=False, xticklabels=range(1, 11), yticklabels=range(12, 22))
+axs[1].set_title("Policy (No Usable Ace)")
+axs[1].set_xlabel("Dealer Showing")
+axs[1].set_ylabel("Player Sum")
+
+plt.tight_layout()
+plt.show()
+

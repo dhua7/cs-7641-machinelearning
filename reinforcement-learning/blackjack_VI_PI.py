@@ -18,7 +18,7 @@ end = time.time()
 print(f"VI (Blackjack) runtime: {end - start:.2f}s")
 
 #test policy
-VI_test_scores = TestEnv.test_env(env=blackjack, n_iters=100, render=False, pi=vpi, user_input=False)
+VI_test_scores = TestEnv.test_env(env=blackjack, n_iters=1000, render=False, pi=vpi, user_input=False)
 print(np.mean(VI_test_scores))
 
 
@@ -29,7 +29,7 @@ end = time.time()
 print(f"PI (Blackjack) runtime: {end - start:.2f}s")
 
 #test policy
-PI_test_scores = TestEnv.test_env(env=blackjack, n_iters=100, render=False, pi=vpi, user_input=False)
+PI_test_scores = TestEnv.test_env(env=blackjack, n_iters=1000, render=False, pi=vpi, user_input=False)
 print(np.mean(PI_test_scores))
 
 print(f"VI iterations (Blackjack): {len(VI_V_track)}")
@@ -39,16 +39,15 @@ print(f"PI iterations (Blackjack): {len(PI_V_track)}")
 plt.figure(figsize=(10, 5))
 plt.plot([np.linalg.norm(V) for V in VI_V_track[:30]], label='Value Iteration')
 plt.plot([np.linalg.norm(V) for V in PI_V_track[:30]], label='Policy Iteration')
-plt.title("Value Function Convergence")
+plt.title("BlackJack Value Function Convergence VI/PI")
 plt.xlabel("Iteration")
-plt.ylabel("||V|| (L2 norm)")
+plt.ylabel("||V||")
 plt.legend()
 plt.grid(True)
 plt.show()
 
-# Get state list from planner
-planner = Planner(blackjack.P)
-#state_list = planner.P['states']
+
+# State list
 state_list = [(player, dealer, ace) 
               for player in range(12, 22)
               for dealer in range(1, 11)
@@ -88,3 +87,17 @@ axs[1].set_ylabel("Player Sum")
 plt.tight_layout()
 plt.show()
 
+print(ppi)
+print(vpi)
+
+num_states = len(blackjack.P)
+
+# Convert both policies to arrays
+vpi_array = np.array([vpi[s] for s in range(num_states)])
+ppi_array = np.array([ppi[s] for s in range(num_states)])
+
+# Compare the two policies
+policy_diff = vpi_array != ppi_array
+num_differences = np.sum(policy_diff)
+
+print(f"Number of states with different actions: {num_differences} / {num_states}")
