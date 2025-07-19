@@ -85,22 +85,6 @@ plt.legend()
 plt.grid(True)
 plt.show()
 
-#plot heatmaps
-plt.figure(figsize=(8, 4))
-plt.imshow(vi_visits.reshape(1, -1), aspect='auto', cmap='viridis')
-plt.colorbar(label='Visit Count')
-plt.title("VI Policy - State Visitation Heatmap")
-plt.xlabel("State Index")
-plt.tight_layout()
-plt.show()
-
-plt.figure(figsize=(8, 4))
-plt.imshow(pi_visits.reshape(1, -1), aspect='auto', cmap='plasma')
-plt.colorbar(label='Visit Count')
-plt.title("PI Policy - State Visitation Heatmap")
-plt.xlabel("State Index")
-plt.tight_layout()
-plt.show()
 
 #plot rewards curve
 plt.plot(vi_rewards, label='VI Policy')
