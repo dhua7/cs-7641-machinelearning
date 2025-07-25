@@ -43,8 +43,8 @@ for clusters in clustersList:
     min_size = np.min(counts)
     max_size = np.max(counts)
 
-    if 1 < clusters < len(X):
-        score = silhouette_score(X, labels)
+    if 1 < clusters < len(X_scaled_rp):
+        score = silhouette_score(X_scaled_rp, labels)
     else:
         score = np.nan  # Not applicable
 
@@ -91,8 +91,8 @@ for components in componentsList:
     EM_bankrupt = GaussianMixture(n_components=components, random_state=38).fit(X_scaled_rp)
     aics.append(EM_bankrupt.aic(X_scaled_rp))
     bics.append(EM_bankrupt.bic(X_scaled_rp))
-    labels = EM_bankrupt.predict(X)
-    score = silhouette_score(X, labels)
+    labels = EM_bankrupt.predict(X_scaled_rp)
+    score = silhouette_score(X_scaled_rp, labels)
     bankrupt_results_EM.append({'n_components':components,
                          'aic':EM_bankrupt.aic(X_scaled_rp),
                          'bic':EM_bankrupt.bic(X_scaled_rp),

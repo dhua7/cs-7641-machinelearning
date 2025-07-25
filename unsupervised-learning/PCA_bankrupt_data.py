@@ -55,11 +55,27 @@ print(X_pca_df)
 bankrupt_results_kmeans = []
 clustersList = [2,10,25,50,100,250,500]
 inertias = []
+silhouettes = []
 
 for clusters in clustersList:
     kmeans_bankrupt = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_pca)
     inertias.append(kmeans_bankrupt.inertia_)
-    bankrupt_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_bankrupt.inertia_})
+    labels = kmeans_bankrupt.labels_
+
+    # Cluster sizes
+    unique, counts = np.unique(labels, return_counts=True)
+    mean_size = np.mean(counts)
+    min_size = np.min(counts)
+    max_size = np.max(counts)
+
+    if 1 < clusters < len(X_pca):
+        score = silhouette_score(X_pca, labels)
+    else:
+        score = np.nan  # Not applicable
+
+    silhouettes.append(score)
+    bankrupt_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_bankrupt.inertia_, 'silhouette_score':score, 'mean_cluster_size': mean_size,'min_cluster_size': min_size,'max_cluster_size': max_size})
+
 
 bankrupt_results_kmeans_df = pd.DataFrame(bankrupt_results_kmeans)
 #stage_results_df = pd.DataFrame(stage_results)

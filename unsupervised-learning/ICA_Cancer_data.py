@@ -87,8 +87,8 @@ for clusters in clustersList:
     min_size = np.min(counts)
     max_size = np.max(counts)
 
-    if 1 < clusters < len(X):
-        score = silhouette_score(X, labels)
+    if 1 < clusters < len(X_ica):
+        score = silhouette_score(X_ica, labels)
     else:
         score = np.nan  # Not applicable
 
@@ -135,9 +135,9 @@ for components in componentsList:
     EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X_ica)
     aics.append(EM_cancer.aic(X_ica))
     bics.append(EM_cancer.bic(X_ica))
-    labels = EM_cancer.predict(X)
+    labels = EM_cancer.predict(X_ica)
 
-    score = silhouette_score(X, labels)
+    score = silhouette_score(X_ica, labels)
     risk_results_EM.append({'n_components':components,
                          'aic':EM_cancer.aic(X_ica),
                          'bic':EM_cancer.bic(X_ica),
