@@ -7,6 +7,7 @@ from sklearn.model_selection import cross_validate
 import umap
 from sklearn.decomposition import PCA
 import numpy as np
+from sklearn.metrics import silhouette_score
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -44,11 +45,26 @@ clustersList = [2,5,10,25,50,100,150,200,500,750]
 
 risk_results = []
 inertias = []
+silhouettes = []
 
 for clusters in clustersList:
     kmeans_cancer = KMeans(n_clusters=clusters, random_state=23, n_init='auto').fit(X)
+    labels = kmeans_cancer.labels_
+
+    # Cluster sizes
+    unique, counts = np.unique(labels, return_counts=True)
+    mean_size = np.mean(counts)
+    min_size = np.min(counts)
+    max_size = np.max(counts)
+
+    if 1 < clusters < len(X):
+        score = silhouette_score(X, labels)
+    else:
+        score = np.nan  # Not applicable
+
     inertias.append(kmeans_cancer.inertia_)
-    risk_results.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_})
+    silhouettes.append(score)
+    risk_results.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_, 'silhouette_score':score, 'mean_cluster_size': mean_size,'min_cluster_size': min_size,'max_cluster_size': max_size})
     
 risk_results_df = pd.DataFrame(risk_results)
 print(risk_results_df)
@@ -75,3 +91,13 @@ print(opt_df)
 print('mean: ' + str(np.mean(optInertias)))
 print('std: ' + str(np.std(optInertias)))
 print('rsd: ' + str(np.std(optInertias)/np.mean(optInertias)))
+
+
+plt.figure(figsize=(6, 4))
+plt.plot(clustersList, silhouettes, marker='o', color='green')
+plt.title('Silhouette Score vs. Cluster Count')
+plt.xlabel('Number of Clusters')
+plt.ylabel('Average Silhouette Score')
+plt.grid(True)
+plt.tight_layout()
+plt.show()

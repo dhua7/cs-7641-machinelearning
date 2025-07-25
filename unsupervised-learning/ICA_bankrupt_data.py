@@ -5,6 +5,8 @@ from sklearn.decomposition import FastICA
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score
+
 
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
 
@@ -84,9 +86,12 @@ for components in componentsList:
     EM_bankrupt = GaussianMixture(n_components=components, random_state=38).fit(X_scaled_ica)
     aics.append(EM_bankrupt.aic(X_scaled_ica))
     bics.append(EM_bankrupt.bic(X_scaled_ica))
+    labels = EM_bankrupt.predict(X)
+    score = silhouette_score(X, labels)
     bankrupt_results_EM.append({'n_components':components,
                          'aic':EM_bankrupt.aic(X_scaled_ica),
-                         'bic':EM_bankrupt.bic(X_scaled_ica)})
+                         'bic':EM_bankrupt.bic(X_scaled_ica),
+                         'silhouette_score':score})
     
 
 bankrupt_results_EM_df = pd.DataFrame(bankrupt_results_EM)

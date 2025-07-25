@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score
 
 bankruptcyData = pd.read_csv('company_bankruptcy_data.csv')
 
@@ -28,11 +29,27 @@ print(X_scaled_rp_df.head())
 bankrupt_results_kmeans = []
 clustersList = [2,10,25,50,100,250,500]
 inertias = []
+silhouettes = []
 
 for clusters in clustersList:
     kmeans_bankrupt = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_scaled_rp)
     inertias.append(kmeans_bankrupt.inertia_)
-    bankrupt_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_bankrupt.inertia_})
+
+    labels = kmeans_bankrupt.labels_
+
+    # Cluster sizes
+    unique, counts = np.unique(labels, return_counts=True)
+    mean_size = np.mean(counts)
+    min_size = np.min(counts)
+    max_size = np.max(counts)
+
+    if 1 < clusters < len(X):
+        score = silhouette_score(X, labels)
+    else:
+        score = np.nan  # Not applicable
+
+    silhouettes.append(score)
+    bankrupt_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_bankrupt.inertia_, 'silhouette_score':score, 'mean_cluster_size': mean_size,'min_cluster_size': min_size,'max_cluster_size': max_size})
 
 bankrupt_results_kmeans_df = pd.DataFrame(bankrupt_results_kmeans)
 #stage_results_df = pd.DataFrame(stage_results)
@@ -74,9 +91,12 @@ for components in componentsList:
     EM_bankrupt = GaussianMixture(n_components=components, random_state=38).fit(X_scaled_rp)
     aics.append(EM_bankrupt.aic(X_scaled_rp))
     bics.append(EM_bankrupt.bic(X_scaled_rp))
+    labels = EM_bankrupt.predict(X)
+    score = silhouette_score(X, labels)
     bankrupt_results_EM.append({'n_components':components,
                          'aic':EM_bankrupt.aic(X_scaled_rp),
-                         'bic':EM_bankrupt.bic(X_scaled_rp)})
+                         'bic':EM_bankrupt.bic(X_scaled_rp),
+                         'silhouette_score':score})
     
 
 bankrupt_results_EM_df = pd.DataFrame(bankrupt_results_EM)

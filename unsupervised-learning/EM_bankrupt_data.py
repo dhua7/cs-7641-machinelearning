@@ -3,6 +3,7 @@ from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 import matplotlib.pyplot as plt
 import numpy as np
+from sklearn.metrics import silhouette_score
 
 
 #insert data from cancer data set
@@ -20,13 +21,19 @@ componentsList = [2,3,5,10,15]
 
 aics = []
 bics = []
+silhouettes = []
 for components in componentsList:
     EM_bankrupt = GaussianMixture(n_components=components, random_state=38).fit(X_scaled)
     aics.append(EM_bankrupt.aic(X_scaled))
     bics.append(EM_bankrupt.bic(X_scaled))
+    labels = EM_bankrupt.predict(X)
+    score = silhouette_score(X, labels)
+    silhouettes.append(score)
+
     bankrupt_results.append({'n_components':components,
                          'aic':EM_bankrupt.aic(X_scaled),
-                         'bic':EM_bankrupt.bic(X_scaled)})
+                         'bic':EM_bankrupt.bic(X_scaled),
+                         'silhouette_score':score})
     
 
 bankrupt_results_df = pd.DataFrame(bankrupt_results)

@@ -8,6 +8,8 @@ from sklearn.mixture import GaussianMixture
 from sklearn.model_selection import train_test_split
 from sklearn.model_selection import cross_validate
 from sklearn.neural_network import MLPClassifier
+import time
+from sklearn.metrics import silhouette_score
 
 
 #insert data from cancer data set
@@ -85,11 +87,27 @@ print(X_pca_df.head())
 risk_results_kmeans = []
 clustersList = [2,5,10,25,50,100,200,500,750,1000]
 inertias = []
+silhouettes = []
 
 for clusters in clustersList:
     kmeans_cancer = KMeans(n_clusters=clusters, random_state=38, n_init='auto').fit(X_pca)
     inertias.append(kmeans_cancer.inertia_)
-    risk_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_})
+
+    labels = kmeans_cancer.labels_
+
+    # Cluster sizes
+    unique, counts = np.unique(labels, return_counts=True)
+    mean_size = np.mean(counts)
+    min_size = np.min(counts)
+    max_size = np.max(counts)
+
+    if 1 < clusters < len(X):
+        score = silhouette_score(X, labels)
+    else:
+        score = np.nan  # Not applicable
+
+    silhouettes.append(score)
+    risk_results_kmeans.append({'n_clusters': clusters, 'inertia': kmeans_cancer.inertia_, 'silhouette_score':score, 'mean_cluster_size': mean_size,'min_cluster_size': min_size,'max_cluster_size': max_size})
     
 
 risk_results_kmeans_df = pd.DataFrame(risk_results_kmeans)
@@ -194,6 +212,7 @@ scale = StandardScaler()
 X_train_scaled = scale.fit_transform(X_train)
 X_Test_scaled = scale.fit_transform(X_Test)
 
+start_nn = time.time()
 risk_NN_results = []
 
 #loop over NN parameters, activation and number of layers
@@ -226,6 +245,8 @@ for activation in activations:
                             'f1Train': scores['train_f1_macro'].mean(),
                             'accuracyTrain': scores['train_accuracy'].mean()})
         
+end_nn = time.time()
+print(f"ICA + NN training (cross-validation) time: {end_nn - start_nn:.4f} seconds")
 risk_NN_results_df = pd.DataFrame(risk_NN_results)
 
 print(risk_NN_results_df)

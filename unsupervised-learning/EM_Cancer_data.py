@@ -3,6 +3,8 @@ from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 import matplotlib.pyplot as plt
 import numpy as np
+from sklearn.metrics import silhouette_score
+
 
 #insert data from cancer data set
 cancerData = pd.read_csv('global_cancer_patients_2015_2024.csv')
@@ -40,13 +42,19 @@ componentsList = [2,5,10,25,50,100]
 risk_results = []
 aics = []
 bics = []
+silhouettes = []
 for components in componentsList:
     EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X)
     aics.append(EM_cancer.aic(X))
     bics.append(EM_cancer.bic(X))
+    labels = EM_cancer.predict(X)
+
+    score = silhouette_score(X, labels)
+    silhouettes.append(score)
     risk_results.append({'n_components':components,
                          'aic':EM_cancer.aic(X),
-                         'bic':EM_cancer.bic(X)})
+                         'bic':EM_cancer.bic(X),
+                         'silhouette_score':score})
     
 
 risk_results_df = pd.DataFrame(risk_results)
