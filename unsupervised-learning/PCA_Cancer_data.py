@@ -85,7 +85,7 @@ print(X_pca_df.head())
 ############################################################################################### Kmeans ##############################################################################################
 
 risk_results_kmeans = []
-clustersList = [2,5,10,25,50,100,200,500,750,1000]
+clustersList = [2,5,10,25,50,100,200,500]
 inertias = []
 silhouettes = []
 
@@ -151,9 +151,13 @@ for components in componentsList:
     EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X_pca)
     aics.append(EM_cancer.aic(X_pca))
     bics.append(EM_cancer.bic(X_pca))
+    labels = EM_cancer.predict(X)
+
+    score = silhouette_score(X, labels)
     risk_results_EM.append({'n_components':components,
                          'aic':EM_cancer.aic(X_pca),
-                         'bic':EM_cancer.bic(X_pca)})
+                         'bic':EM_cancer.bic(X_pca),
+                         'silhouette_score':score})
     
 
 risk_results_EM_df = pd.DataFrame(risk_results_EM)

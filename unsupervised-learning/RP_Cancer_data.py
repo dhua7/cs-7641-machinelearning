@@ -125,9 +125,13 @@ for components in componentsList:
     EM_cancer = GaussianMixture(n_components=components, random_state=38).fit(X_rp)
     aics.append(EM_cancer.aic(X_rp))
     bics.append(EM_cancer.bic(X_rp))
+    labels = EM_cancer.predict(X)
+
+    score = silhouette_score(X, labels)
     risk_results_EM.append({'n_components':components,
                          'aic':EM_cancer.aic(X_rp),
-                         'bic':EM_cancer.bic(X_rp)})
+                         'bic':EM_cancer.bic(X_rp),
+                         'silhouette_score':score})
     
 
 risk_results_EM_df = pd.DataFrame(risk_results_EM)
