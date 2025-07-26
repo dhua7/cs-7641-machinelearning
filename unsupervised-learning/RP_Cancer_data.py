@@ -57,6 +57,7 @@ X_rp.shape
 X_rp_df = pd.DataFrame(X_rp, columns=[f'RP{i+1}' for i in range(X_rp.shape[1])])
 print(X_rp_df.head())
 
+'''
 ############################################################################################### Kmeans ##############################################################################################
 
 risk_results_kmeans = []
@@ -173,7 +174,7 @@ print('std bic: ' + str(np.std(optbics)))
 print('rsd aic: ' + str(np.std(optaics)/np.mean(optaics)))
 print('rsd bic: ' + str(np.std(optbics)/np.mean(optbics)))
   
-
+'''
 ############################################################################################### NN ################################################################################################## 
 X_NN = X.drop(columns = ['Target_Severity_Score'])
 
@@ -241,6 +242,26 @@ plt.title("Cancer Data: NN Accuracy by Hidden Layer Size")
 plt.xlabel("Hidden Layer Size")
 plt.ylabel("Accuracy")
 plt.legend()
+plt.grid(True)
+plt.show()
+
+######################## loss curve ######################################
+
+nn_loss = MLPClassifier(
+    solver='adam',
+    hidden_layer_sizes=(100,),
+    activation='relu',
+    max_iter=1000,
+    random_state=38
+)
+
+nn_loss.fit(X_train_scaled, y_risk_train)
+
+plt.figure(figsize=(8, 5))
+plt.plot(nn_loss.loss_curve_, marker='o')
+plt.title("Loss Curve: Full Training Loss vs Iterations")
+plt.xlabel("Iteration")
+plt.ylabel("Loss")
 plt.grid(True)
 plt.show()
 

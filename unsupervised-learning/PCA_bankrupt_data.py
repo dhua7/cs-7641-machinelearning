@@ -118,9 +118,9 @@ for components in componentsList:
     EM_bankrupt = GaussianMixture(n_components=components, random_state=38).fit(X_pca)
     aics.append(EM_bankrupt.aic(X_pca))
     bics.append(EM_bankrupt.bic(X_pca))
-    labels = EM_bankrupt.predict(X)
+    labels = EM_bankrupt.predict(X_pca)
 
-    score = silhouette_score(X, labels)
+    score = silhouette_score(X_pca, labels)
     bankrupt_results_EM.append({'n_components':components,
                          'aic':EM_bankrupt.aic(X_pca),
                          'bic':EM_bankrupt.bic(X_pca),
